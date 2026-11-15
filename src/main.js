@@ -22,6 +22,7 @@
         let isRestoring = false;
         let currentObsId = null;
         let pendingBarRow = null;
+        let quickPhotoLaunch = null;
         let rnrResetConfirmTimer = null;
         let rnrResetReturnFocus = null;
         let ebResetConfirmTimer = null;
@@ -1398,6 +1399,81 @@
             return createTemporaryPhotoInput(obsId, 'gallery');
         }
 
+        /* Bottom Quick Photo goes straight to the OS camera on touch devices
+           and to the native file picker on desktop. The Observation Photo
+           control keeps using triggerPhotoInput() and its source selector. */
+        function isTouchCaptureDevice() {
+            if (window.matchMedia) {
+                try {
+                    if (window.matchMedia('(pointer: coarse)').matches &&
+                        window.matchMedia('(hover: none)').matches) {
+                        return true;
+                    }
+                } catch (e) {}
+            }
+            var ua = navigator.userAgent || '';
+            if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+            if (/Macintosh/.test(ua) &&
+                typeof navigator.maxTouchPoints === 'number' &&
+                navigator.maxTouchPoints > 1) {
+                return true;
+            }
+            return false;
+        }
+
+        function releaseQuickPhotoLaunch(token) {
+            if (!token || quickPhotoLaunch !== token) return;
+            quickPhotoLaunch = null;
+            try {
+                window.removeEventListener('focus', token.onWindowFocus);
+            } catch (e) {}
+            try {
+                document.removeEventListener('visibilitychange', token.onVisibilityChange);
+            } catch (e) {}
+            token.onWindowFocus = null;
+            token.onVisibilityChange = null;
+        }
+
+        function triggerQuickPhotoInput(obsId) {
+            if (quickPhotoLaunch) return;
+            var uid = getObsUidForDomId(obsId);
+            if (!uid || photoProcessing[uid]) return;
+
+            var input = isTouchCaptureDevice() ? createCameraInput(obsId) : createGalleryInput(obsId);
+            if (!input) return;
+
+            var token = { input: input, onWindowFocus: null, onVisibilityChange: null };
+            var releaseOnSettle = function() { releaseQuickPhotoLaunch(token); };
+
+            /* Release as soon as a file is selected or the picker reports
+               cancellation. handlePhotoCapture() then takes over and keeps
+               photoProcessing[uid] set until compression or storage settles. */
+            if (typeof input.addEventListener === 'function') {
+                input.addEventListener('change', releaseOnSettle, { once: true });
+                input.addEventListener('cancel', releaseOnSettle, { once: true });
+            }
+
+            /* Secondary releases for browsers that do not fire cancel: the
+               window regains focus, or the page becomes visible again, when
+               the camera or file picker closes. */
+            token.onWindowFocus = function() { releaseQuickPhotoLaunch(token); };
+            token.onVisibilityChange = function() {
+                if (document.visibilityState === 'visible') releaseQuickPhotoLaunch(token);
+            };
+            window.addEventListener('focus', token.onWindowFocus, { once: true });
+            document.addEventListener('visibilitychange', token.onVisibilityChange);
+
+            quickPhotoLaunch = token;
+            try {
+                input.click();
+            } catch (e) {
+                releaseQuickPhotoLaunch(token);
+                cleanupTemporaryInput(input);
+                cleanupPendingBarRow();
+                console.warn('[NPI SnapWalk] Quick Photo launch failed:', e && e.message);
+            }
+        }
+
         function clearTemporaryInputs(slot) {
             var temps = slot.querySelectorAll('input.photo-temp-input');
             for (var i = 0; i < temps.length; i++) cleanupTemporaryInput(temps[i]);
@@ -2491,6 +2567,7 @@
         }
 
         function barPhoto() {
+            if (quickPhotoLaunch) return;
             if (getTotalPhotoCount() >= MAX_TOTAL_PHOTOS) {
                 alert('Photo limit reached: ' + MAX_TOTAL_PHOTOS + ' photos maximum per report.\nPlease remove an existing photo before adding a new one.');
                 return;
@@ -2520,7 +2597,7 @@
             var rowId = parseInt(row.dataset.obsId, 10);
             pendingBarRow = { obsId: rowId, uid: row.dataset.obsUid, created: !reused };
             row.scrollIntoView({ behavior: 'auto', block: 'center' });
-            triggerPhotoInput(rowId);
+            triggerQuickPhotoInput(rowId);
         }
 
         function cleanupPendingBarRow() {
