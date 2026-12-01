@@ -25,3 +25,6 @@ Thumbs.db
 
 # Kilo internal workspace
 .kilo/
+
+# Quick-photo smoke screenshots (generated, untracked)
+tests/screenshots/quick-photo/
