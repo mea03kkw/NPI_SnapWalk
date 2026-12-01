@@ -6184,6 +6184,8 @@
         :root[data-theme="dark"] .export-status-section {
             border-color: transparent;
         }
+        /* Language selector: same look as Appearance, two equal segments. */
+        .app-menu-theme.lang-theme { grid-template-columns: 1fr 1fr; }
         /* ============================================================
            BILINGUAL (EN / ZH) — clean two-line wrap instead of ellipsis
            for Chinese labels. Only overflow-prone spots are touched;
@@ -6285,7 +6287,7 @@
             </div>
             <div class="app-menu-theme-note" id="themeNote">Light theme</div>
             <div class="app-menu-section-label">Language / 语言</div>
-            <div class="app-menu-theme" role="group" aria-label="Language">
+            <div class="app-menu-theme lang-theme" role="group" aria-label="Language">
                 <button type="button" class="theme-btn" data-lang-choice="en" aria-pressed="true">EN</button>
                 <button type="button" class="theme-btn" data-lang-choice="zh" aria-pressed="false">中文</button>
             </div>
