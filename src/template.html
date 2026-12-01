@@ -3013,6 +3013,7 @@
             grid-template-columns: repeat(3, 1fr);
             gap: 6px;
         }
+        .app-menu-language-section { margin-top: 14px; }
 
         .theme-btn {
             min-height: 48px;
@@ -6286,10 +6287,12 @@
                 <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="false" data-i18n="system">System</button>
             </div>
             <div class="app-menu-theme-note" id="themeNote">Light theme</div>
-            <div class="app-menu-section-label">Language / 语言</div>
-            <div class="app-menu-theme lang-theme" role="group" aria-label="Language">
-                <button type="button" class="theme-btn" data-lang-choice="en" aria-pressed="true">EN</button>
-                <button type="button" class="theme-btn" data-lang-choice="zh" aria-pressed="false">中文</button>
+            <div class="app-menu-language-section">
+                <div class="app-menu-section-label">Language / 语言</div>
+                <div class="app-menu-theme lang-theme" role="group" aria-label="Language">
+                    <button type="button" class="theme-btn" data-lang-choice="en" aria-pressed="true">EN</button>
+                    <button type="button" class="theme-btn" data-lang-choice="zh" aria-pressed="false">中文</button>
+                </div>
             </div>
             <div class="app-menu-item" id="smartFactoryItem" role="button" tabindex="0" onclick="openSmartFactoryInfo()">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M12 8v4l3 3"/></svg>

@@ -86,6 +86,10 @@
                 var netAvailableHoursPerWeek = (netMinutesPerShift !== null && shifts > 0 && prodDaysPerWeek > 0)
                     ? netMinutesPerShift * shifts * prodDaysPerWeek / 60 : null;
 
+                /* NOTE: validation messages are localized through t(), so the
+                   RunRateCalc validation output is not strictly UI-independent.
+                   Do not treat this engine as fully pure until validation codes
+                   are separated from display strings. */
                 var validationErrors = [];
     if (hours <= 0) validationErrors.push(t('rnr_val_hours'));
     if (shifts <= 0) validationErrors.push(t('rnr_val_shifts'));
