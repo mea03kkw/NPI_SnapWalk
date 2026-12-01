@@ -87,11 +87,11 @@
                     ? netMinutesPerShift * shifts * prodDaysPerWeek / 60 : null;
 
                 var validationErrors = [];
-                if (hours <= 0) validationErrors.push('Hrs/Shift must be > 0.');
-                if (shifts <= 0) validationErrors.push('Shifts per Day must be > 0.');
-                if (prodDaysPerWeek <= 0) validationErrors.push('Prod Days/Wk must be > 0.');
-                if (prodWeeksPerYear <= 0) validationErrors.push('Prod Wks/Yr must be > 0.');
-                if (netMinutesPerShift !== null && netMinutesPerShift < 0) validationErrors.push('Break + planned maintenance must be less than total shift minutes.');
+    if (hours <= 0) validationErrors.push(t('rnr_val_hours'));
+    if (shifts <= 0) validationErrors.push(t('rnr_val_shifts'));
+    if (prodDaysPerWeek <= 0) validationErrors.push(t('rnr_val_prod_days'));
+    if (prodWeeksPerYear <= 0) validationErrors.push(t('rnr_val_prod_wks'));
+    if (netMinutesPerShift !== null && netMinutesPerShift < 0) validationErrors.push(t('rnr_val_break'));
 
                 return {
                     netAvailableMinutesPerShift: netMinutesPerShift,
@@ -263,8 +263,8 @@
                 var netRunningMinutes = (totalRunMinutes > 0) ? Math.max(0, totalRunMinutes - totalDowntime) : 0;
 
                 var validationErrors = [], validationWarnings = [];
-                if (totalDowntime > totalRunMinutes && totalRunMinutes > 0) validationErrors.push('Total downtime exceeds total run duration.');
-                if (rejectQuantity > totalParts) validationErrors.push('Rejected parts cannot exceed total parts run.');
+    if (totalDowntime > totalRunMinutes && totalRunMinutes > 0) validationErrors.push(t('rnr_val_downtime'));
+    if (rejectQuantity > totalParts) validationErrors.push(t('rnr_val_reject'));
 
                 var actualCycleTimeSeconds = (netRunningMinutes > 0 && totalParts > 0)
                     ? netRunningMinutes * 60 / totalParts : null;
@@ -332,7 +332,7 @@
 
                 // Review flag: never cap actualPerformance at 100%.
                 var reviewFlag = (actualPerformance !== null && actualPerformance > 1)
-                    ? 'Review Machine CT or run data.' : '';
+                    ? t('rnr_val_review') : '';
 
                 return {
                     actualPerformance: actualPerformance,

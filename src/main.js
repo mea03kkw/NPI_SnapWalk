@@ -53,6 +53,11 @@
             document.querySelectorAll('[data-i18n]').forEach(function(el) { setLabelText(el, t(el.getAttribute('data-i18n'))); });
             document.querySelectorAll('[data-i18n-ph]').forEach(function(el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
             refreshLangButtons();
+            var note = document.getElementById('themeNote');
+            if (note) {
+                var pref = document.documentElement.dataset.themePreference || 'system';
+                note.textContent = pref === 'dark' ? t('theme_dark_note') : pref === 'system' ? t('theme_system_note') : t('theme_light_note');
+            }
             /* Observation rows: display text only; values/options untouched. */
             document.querySelectorAll('#observationContainer tr.obs-row-main').forEach(function(row) {
                 var c1 = row.querySelector('.col-item'); if (c1) c1.setAttribute('data-label', t('item'));
@@ -2482,7 +2487,7 @@
                 // Horizontal KPI strip (label row + value row).
                 var kpis = [
                     [STRINGS.actual_build_qty, fieldValue('actualBuildQty') || '—'],
-                    [{ en: 'FOR', zh: 'FOR（不良率）' }, fieldValue('forRate') || '—'],
+                    [{ en: 'FOR (Fall-Off Rate)', zh: 'FOR（不良率）' }, fieldValue('forRate') || '—'],
                     [STRINGS.bottleneck_ct, fieldValue('bottleneckCycleTime') || '—']
                 ];
                 var KPI_BLOCKS = [['A', 'D'], ['E', 'H'], ['I', 'L']];
@@ -2809,7 +2814,7 @@
             }
             var note = document.getElementById('themeNote');
             if (note) {
-                note.textContent = normalized === 'dark' ? 'Dark theme' : normalized === 'system' ? 'Following device appearance' : 'Light theme';
+                note.textContent = normalized === 'dark' ? t('theme_dark_note') : normalized === 'system' ? t('theme_system_note') : t('theme_light_note');
             }
             return resolved;
         }
