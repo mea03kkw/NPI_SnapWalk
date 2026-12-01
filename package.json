@@ -1,6 +1,6 @@
 {
   "name": "npi-snapwalk",
-  "version": "2.3.16-01",
+  "version": "2.3.17-00",
   "private": true,
   "description": "NPI SnapWalk - your factory visit partner",
   "scripts": {

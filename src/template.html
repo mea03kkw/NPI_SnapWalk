@@ -300,7 +300,7 @@
         input[type=number] { -moz-appearance: textfield; }
 
         body {
-            font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
             font-size: 16px;
             font-weight: 400;
             line-height: 1.5;
@@ -374,7 +374,7 @@
         }
 
         .module-tab {
-            font-family: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
             flex: 1 1 50%;
             min-width: 0;
             position: relative;
@@ -385,7 +385,7 @@
             border-radius: 10px;
             background: transparent;
             color: var(--forest-700);
-            font-family: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
@@ -446,7 +446,7 @@
         }
 
         .brand-name {
-            font-family: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
             font-size: 17px;
             font-weight: 650;
             letter-spacing: -0.02em;
@@ -454,7 +454,7 @@
         }
 
         .brand-sep {
-            font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
             font-size: 12px;
             font-weight: 400;
             color: var(--gray-400);
@@ -462,7 +462,7 @@
         }
 
         .brand-context {
-            font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
             font-size: 9px;
             font-weight: 650;
             text-transform: uppercase;
@@ -3118,7 +3118,7 @@
 
         .bar-action svg { width: 16px; height: 16px; flex: 0 0 16px; }
         .bar-label {
-            font-family: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
             white-space: nowrap;
             max-width: 100%;
             overflow: hidden;
@@ -3203,7 +3203,7 @@
         .export-status-section .export-stat-icon svg { width: 16px; height: 16px; }
         .export-status-section .export-stat-label,
         .export-status-section .export-stat-sub { display: none; }
-        .export-status-section .export-stat-value { font-family: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 0.85rem; font-weight: 700; color: var(--ink); }
+        .export-status-section .export-stat-value { font-family: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 0.85rem; font-weight: 700; color: var(--ink); }
 
         .rnr-reset-btn {
             min-height: 48px;
@@ -3277,7 +3277,7 @@
         .panel-body { padding: 12px; }
 
         .panel-title {
-            font-family: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
             font-size: 18px;
             font-weight: 650;
             margin: 0;
@@ -3415,7 +3415,7 @@
             border-radius: 9px;
             background: var(--white);
             color: var(--forest-700);
-            font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
             font-size: 14px;
             font-weight: 550;
             cursor: pointer;
@@ -3493,7 +3493,7 @@
         }
         .rnr-reset-dialog p {
             margin: 0 0 18px;
-            font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
             font-size: 14px;
             font-weight: 400;
             line-height: 1.5;
@@ -3505,7 +3505,7 @@
             height: 44px;
             padding: 0 16px;
             border-radius: 9px;
-            font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-family: "Inter", system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
             font-size: 14px;
             font-weight: 550;
         }
@@ -6184,6 +6184,31 @@
         :root[data-theme="dark"] .export-status-section {
             border-color: transparent;
         }
+        /* ============================================================
+           BILINGUAL (EN / ZH) — clean two-line wrap instead of ellipsis
+           for Chinese labels. Only overflow-prone spots are touched;
+           heights grow by one line only when Chinese text wraps.
+           ============================================================ */
+        .module-tabs { height: auto; min-height: 42px; }
+        .module-tab {
+            height: auto; min-height: 34px; line-height: 1.2;
+            white-space: normal; text-overflow: clip; overflow: visible;
+        }
+        .bar-action { min-height: 48px; }
+        .bar-label {
+            white-space: normal; overflow: visible; text-overflow: clip;
+            max-height: 2.6em; line-height: 1.25; text-align: center;
+            display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+        }
+        .obs-card-footer .obs-detail-toggle,
+        .obs-card-footer .obs-add-btn {
+            white-space: normal; overflow: visible; text-overflow: clip;
+            line-height: 1.2; min-height: 40px;
+        }
+        .rnr-cell label {
+            white-space: normal; overflow: visible; text-overflow: clip;
+            line-height: 1.25; min-height: 2.5em;
+        }
     </style>
 </head>
 <body class="preload">
@@ -6221,7 +6246,7 @@
 
     <!-- MODULE TABS -->
     <div class="module-tabs" role="tablist" aria-label="Report module">
-        <button type="button" class="module-tab" id="tabEb" role="tab" aria-controls="module-eb" aria-selected="true" onclick="switchModule('eb')"><img class="tab-icon" src="assets/pixel-r9/icons/main_build.png" alt="" aria-hidden="true">EB Report</button>
+        <button type="button" class="module-tab" id="tabEb" role="tab" aria-controls="module-eb" aria-selected="true" onclick="switchModule('eb')"><img class="tab-icon" src="assets/pixel-r9/icons/main_build.png" alt="" aria-hidden="true"><span data-i18n="eb_report">EB Report</span></button>
         <button type="button" class="module-tab" id="tabCapacity" role="tab" aria-controls="module-capacity" aria-selected="false" onclick="switchModule('capacity')"><img class="tab-icon" src="assets/pixel-r9/icons/demand_dpv.png" alt="" aria-hidden="true">Run@Rate</button>
     </div>
 
@@ -6233,32 +6258,37 @@
             <div class="app-menu-divider"></div>
             <div class="app-menu-item" id="ebMenuItem" role="button" tabindex="0" onclick="switchModule('eb')">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>
-                <span class="app-menu-item-label">EB Report Creator</span>
+                <span class="app-menu-item-label" data-i18n="eb_creator">EB Report Creator</span>
             </div>
             <div class="app-menu-item" id="capacityMenuItem" role="button" tabindex="0" onclick="switchModule('capacity')">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="8" height="18" rx="1"/><rect x="13" y="9" width="8" height="12" rx="1"/></svg>
-                <span class="app-menu-item-label">Run@Rate Creator</span>
+                <span class="app-menu-item-label" data-i18n="rnr_creator">Run@Rate Creator</span>
             </div>
             <div class="app-menu-divider eb-danger-only"></div>
-            <div class="app-menu-section-label eb-danger-only eb-danger-label">DANGER ZONE</div>
+            <div class="app-menu-section-label eb-danger-only eb-danger-label" data-i18n="danger_zone">DANGER ZONE</div>
             <div class="app-menu-item eb-danger-only eb-danger-item" id="ebResetFormItem" role="button" tabindex="0" onclick="openEbResetDialog()">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 15h10l1-15"/><path d="M10 11v6M14 11v6"/></svg>
-                <span class="app-menu-item-label">Reset entire EB Report</span>
+                <span class="app-menu-item-label" data-i18n="reset_eb_menu">Reset entire EB Report</span>
             </div>
             <div class="app-menu-divider rnr-danger-only"></div>
-            <div class="app-menu-section-label rnr-danger-only rnr-danger-label">DANGER ZONE</div>
+            <div class="app-menu-section-label rnr-danger-only rnr-danger-label" data-i18n="danger_zone">DANGER ZONE</div>
             <div class="app-menu-item rnr-danger-only rnr-danger-item" id="rnrResetFormItem" role="button" tabindex="0" onclick="openRnrResetDialog()">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 15h10l1-15"/><path d="M10 11v6M14 11v6"/></svg>
-                <span class="app-menu-item-label">Reset entire Run@Rate form</span>
+                <span class="app-menu-item-label" data-i18n="reset_rnr_menu">Reset entire Run@Rate form</span>
             </div>
             <div class="app-menu-divider"></div>
-            <div class="app-menu-section-label">APPEARANCE</div>
+            <div class="app-menu-section-label" data-i18n="appearance">APPEARANCE</div>
             <div class="app-menu-theme" role="group" aria-label="Theme">
-                <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="true">Light</button>
-                <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
-                <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="false">System</button>
+                <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="true" data-i18n="light">Light</button>
+                <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="false" data-i18n="dark">Dark</button>
+                <button type="button" class="theme-btn" data-theme-choice="system" aria-pressed="false" data-i18n="system">System</button>
             </div>
             <div class="app-menu-theme-note" id="themeNote">Light theme</div>
+            <div class="app-menu-section-label">Language / 语言</div>
+            <div class="app-menu-theme" role="group" aria-label="Language">
+                <button type="button" class="theme-btn" data-lang-choice="en" aria-pressed="true">EN</button>
+                <button type="button" class="theme-btn" data-lang-choice="zh" aria-pressed="false">中文</button>
+            </div>
             <div class="app-menu-item" id="smartFactoryItem" role="button" tabindex="0" onclick="openSmartFactoryInfo()">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z"/><path d="M12 8v4l3 3"/></svg>
                 <span class="app-menu-item-label">Smart Factory IoT</span>
@@ -6293,32 +6323,32 @@
                 <div class="panel-body">
                     <div class="s1-grid">
                         <div class="field s1-project">
-                            <label for="projectName">Project Name <span class="req">*</span></label>
-                            <input type="text" id="projectName" placeholder="e.g. Product Project Name" required>
+                            <label for="projectName" data-i18n="project_name">Project Name <span class="req">*</span></label>
+                            <input type="text" id="projectName" data-i18n-ph="ph_project" placeholder="e.g. Product Project Name" required>
                         </div>
                         <div class="field s1-build">
-                            <label for="buildIdentity">Build Identity <span class="req">*</span></label>
-                            <input type="text" id="buildIdentity" placeholder="e.g. EB1 / PP / Trial Run" required>
+                            <label for="buildIdentity" data-i18n="build_identity">Build Identity <span class="req">*</span></label>
+                            <input type="text" id="buildIdentity" data-i18n-ph="ph_build" placeholder="e.g. EB1 / PP / Trial Run" required>
                         </div>
                         <div class="field s1-date">
-                            <label for="buildDate">Date <span class="req">*</span></label>
+                            <label for="buildDate" data-i18n="date">Date <span class="req">*</span></label>
                             <input type="date" id="buildDate" required>
                         </div>
                         <div class="field s1-qty">
-                            <label for="planQuantity">Plan Quantity <span class="req">*</span></label>
-                            <input type="number" id="planQuantity" min="0" placeholder="e.g. 50" required>
+                            <label for="planQuantity" data-i18n="plan_quantity">Plan Quantity <span class="req">*</span></label>
+                            <input type="number" id="planQuantity" min="0" data-i18n-ph="ph_plan_qty" placeholder="e.g. 50" required>
                         </div>
                         <div class="field s1-visitor">
-                            <label for="visitorName">Auditor Name</label>
-                            <input type="text" id="visitorName" placeholder="e.g. Auditor Name">
+                            <label for="visitorName" data-i18n="auditor_name">Auditor Name</label>
+                            <input type="text" id="visitorName" data-i18n-ph="ph_auditor" placeholder="e.g. Auditor Name">
                         </div>
                         <div class="field s1-factory">
-                            <label for="factoryLocation">Factory / Location / Line</label>
-                            <input type="text" id="factoryLocation" placeholder="e.g. Factory Name / Line">
+                            <label for="factoryLocation" data-i18n="factory_line">Factory / Location / Line</label>
+                            <input type="text" id="factoryLocation" data-i18n-ph="ph_factory" placeholder="e.g. Factory Name / Line">
                         </div>
                         <div class="field s1-remark">
-                            <label for="specialRemark">Special Remark</label>
-                            <textarea id="specialRemark" placeholder="Build scope, condition, risks, and notes..." style="min-height: 44px;"></textarea>
+                            <label for="specialRemark" data-i18n="special_remark">Special Remark</label>
+                            <textarea id="specialRemark" data-i18n-ph="ph_remark" placeholder="Build scope, condition, risks, and notes..." style="min-height: 44px;"></textarea>
                         </div>
                     </div>
                 </div>
@@ -6338,11 +6368,11 @@
                         <table class="obs-table">
                             <thead>
                                 <tr>
-                                    <th class="col-item">Item</th>
-                                    <th class="col-category">Category <span class="req">*</span></th>
-                                    <th class="col-process">Process ID <span class="req">*</span></th>
-                                    <th class="col-photo">Photo</th>
-                                    <th class="col-date">Issue Date</th>
+                                    <th class="col-item" data-i18n="item">Item</th>
+                                    <th class="col-category" data-i18n="category">Category <span class="req">*</span></th>
+                                    <th class="col-process" data-i18n="process_id">Process ID <span class="req">*</span></th>
+                                    <th class="col-photo" data-i18n="photo">Photo</th>
+                                    <th class="col-date" data-i18n="issue_date">Issue Date</th>
                                     <th class="col-actions"></th>
                                 </tr>
                             </thead>
@@ -6366,20 +6396,20 @@
                 <div class="panel-body">
                     <div class="s3-grid">
                         <div class="field s3-qty">
-                            <label for="actualBuildQty">Actual Build Quantity</label>
-                            <input type="number" id="actualBuildQty" min="0" placeholder="e.g. 48">
+                            <label for="actualBuildQty" data-i18n="actual_build_qty">Actual Build Quantity</label>
+                            <input type="number" id="actualBuildQty" min="0" data-i18n-ph="ph_actual" placeholder="e.g. 48">
                         </div>
                         <div class="field s3-for">
-                            <label for="forRate">FOR (Fall-Off Rate)</label>
-                            <input type="text" id="forRate" placeholder="e.g. 4.0% or 2 units">
+                            <label for="forRate" data-i18n="for_rate">FOR (Fall-Off Rate)</label>
+                            <input type="text" id="forRate" data-i18n-ph="ph_for" placeholder="e.g. 4.0% or 2 units">
                         </div>
                         <div class="field s3-cycle">
-                            <label for="bottleneckCycleTime">Bottleneck Cycle Time (s)</label>
-                            <input type="text" id="bottleneckCycleTime" placeholder="e.g. 32 s" title="Slowest workstation cycle time observed during the build.">
+                            <label for="bottleneckCycleTime" data-i18n="bottleneck_ct">Bottleneck Cycle Time (s)</label>
+                            <input type="text" id="bottleneckCycleTime" data-i18n-ph="ph_ct" placeholder="e.g. 32 s" title="Slowest workstation cycle time observed during the build.">
                         </div>
                         <div class="field s3-comments">
-                            <label for="commentsRemarks">Overall Comments & Remarks</label>
-                            <textarea id="commentsRemarks" placeholder="Build completed with minor issues listed above. Action items in follow-up."></textarea>
+                            <label for="commentsRemarks" data-i18n="comments_remarks">Overall Comments & Remarks</label>
+                            <textarea id="commentsRemarks" data-i18n-ph="ph_comments" placeholder="Build completed with minor issues listed above. Action items in follow-up."></textarea>
                         </div>
                     </div>
                 </div>
@@ -6422,7 +6452,7 @@
                         </div>
                         <div class="export-bar-right">
                             <button type="button" id="exportBtn" class="btn btn-export" onclick="exportToExcel()">
-                                Export Build Report to Excel (.xlsx)
+                                <span data-i18n="export_build_report">Export Build Report to Excel (.xlsx)</span>
                             </button>
                         </div>
                     </div>
@@ -6450,28 +6480,28 @@
         <div class="panel-body">
             <div class="rnr-s1-grid">
                 <div class="field rnr-s1-project">
-                    <label for="rnrProjectName">Project Name <span class="req">*</span></label>
-                    <input type="text" id="rnrProjectName" placeholder="e.g. Product Project Name" required>
+                    <label for="rnrProjectName" data-i18n="project_name">Project Name <span class="req">*</span></label>
+                    <input type="text" id="rnrProjectName" data-i18n-ph="ph_project" placeholder="e.g. Product Project Name" required>
                 </div>
                 <div class="field rnr-s1-build">
-                    <label for="rnrBuildIdentity">Build Identity <span class="req">*</span></label>
-                    <input type="text" id="rnrBuildIdentity" placeholder="e.g. EB1 / PP / Trial Run" required>
+                    <label for="rnrBuildIdentity" data-i18n="build_identity">Build Identity <span class="req">*</span></label>
+                    <input type="text" id="rnrBuildIdentity" data-i18n-ph="ph_build" placeholder="e.g. EB1 / PP / Trial Run" required>
                 </div>
                 <div class="field rnr-s1-date">
-                    <label for="rnrBuildDate">Date <span class="req">*</span></label>
+                    <label for="rnrBuildDate" data-i18n="date">Date <span class="req">*</span></label>
                     <input type="date" id="rnrBuildDate" required>
                 </div>
                 <div class="field rnr-s1-visitor">
-                    <label for="rnrAuditorName">Auditor Name</label>
-                    <input type="text" id="rnrAuditorName" placeholder="e.g. Auditor Name">
+                    <label for="rnrAuditorName" data-i18n="auditor_name">Auditor Name</label>
+                    <input type="text" id="rnrAuditorName" data-i18n-ph="ph_auditor" placeholder="e.g. Auditor Name">
                 </div>
                 <div class="field rnr-s1-factory">
-                    <label for="rnrFactoryLine">Factory / Location / Line</label>
-                    <input type="text" id="rnrFactoryLine" placeholder="e.g. Factory Name / Line">
+                    <label for="rnrFactoryLine" data-i18n="factory_line">Factory / Location / Line</label>
+                    <input type="text" id="rnrFactoryLine" data-i18n-ph="ph_factory" placeholder="e.g. Factory Name / Line">
                 </div>
                 <div class="field rnr-s1-remark">
-                    <label for="rnrSpecialRemark">Special Remark</label>
-                    <textarea id="rnrSpecialRemark" placeholder="Build scope, condition, risks, and notes..." style="min-height: 44px;"></textarea>
+                    <label for="rnrSpecialRemark" data-i18n="special_remark">Special Remark</label>
+                    <textarea id="rnrSpecialRemark" data-i18n-ph="ph_remark" placeholder="Build scope, condition, risks, and notes..." style="min-height: 44px;"></textarea>
                 </div>
             </div>
         </div>
@@ -6486,23 +6516,23 @@
             </div>
         </div>
         <div class="panel-body">
-            <div class="rnr-sect-label">Customer Demand Inputs</div>
+            <div class="rnr-sect-label" data-i18n="customer_demand">Customer Demand Inputs</div>
             <div class="rnr-cells">
-                <div class="rnr-cell"><label title="Annual Customer Volume">Annual Vol</label><div class="rnr-in"><input type="number" id="rnrAnnualDemand" min="0" step="1000" data-role="demand"><span class="rnr-unit">pcs/yr</span></div></div>
-                <div class="rnr-cell"><label title="Customer Weeks per Year">Cust Wks/Yr</label><div class="rnr-in"><input type="number" id="rnrCustomerWeeks" min="0" step="0.1" data-role="demand"><span class="rnr-unit">wks</span></div></div>
-                <div class="rnr-cell"><label title="Customer Days per Week (for DPV)">Cust Days/Wk</label><div class="rnr-in"><input type="number" id="rnrCustomerDays" min="0" step="0.1" data-role="demand"><span class="rnr-unit">d</span></div></div>
+                <div class="rnr-cell"><label title="Annual Customer Volume" data-i18n="annual_vol">Annual Vol</label><div class="rnr-in"><input type="number" id="rnrAnnualDemand" min="0" step="1000" data-role="demand"><span class="rnr-unit">pcs/yr</span></div></div>
+                <div class="rnr-cell"><label title="Customer Weeks per Year" data-i18n="cust_wks_yr">Cust Wks/Yr</label><div class="rnr-in"><input type="number" id="rnrCustomerWeeks" min="0" step="0.1" data-role="demand"><span class="rnr-unit">wks</span></div></div>
+                <div class="rnr-cell"><label title="Customer Days per Week (for DPV)" data-i18n="cust_days_wk">Cust Days/Wk</label><div class="rnr-in"><input type="number" id="rnrCustomerDays" min="0" step="0.1" data-role="demand"><span class="rnr-unit">d</span></div></div>
             </div>
-            <div class="rnr-sect-label">Planning Adjustment Inputs</div>
+            <div class="rnr-sect-label" data-i18n="planning_adjust">Planning Adjustment Inputs</div>
             <div class="rnr-cells">
-                <div class="rnr-cell"><label title="Volume Flexibility (increases effective demand)">Vol Flex %</label><div class="rnr-in"><input type="number" id="rnrVolumePct" min="0" step="0.1" data-role="demand"><span class="rnr-unit">%</span></div></div>
-                <div class="rnr-cell"><label title="Seasonal Flexibility (increases effective demand)">Seasonal %</label><div class="rnr-in"><input type="number" id="rnrSeasonalPct" min="0" step="0.1" data-role="demand"><span class="rnr-unit">%</span></div></div>
+                <div class="rnr-cell"><label title="Volume Flexibility (increases effective demand)" data-i18n="vol_flex">Vol Flex %</label><div class="rnr-in"><input type="number" id="rnrVolumePct" min="0" step="0.1" data-role="demand"><span class="rnr-unit">%</span></div></div>
+                <div class="rnr-cell"><label title="Seasonal Flexibility (increases effective demand)" data-i18n="seasonal_pct">Seasonal %</label><div class="rnr-in"><input type="number" id="rnrSeasonalPct" min="0" step="0.1" data-role="demand"><span class="rnr-unit">%</span></div></div>
                 <div class="rnr-cell"></div>
             </div>
-            <div class="rnr-sect-label">System Generated Results</div>
+            <div class="rnr-sect-label" data-i18n="system_results">System Generated Results</div>
             <div class="rnr-cells">
-                <div class="rnr-cell calc cell-readonly"><label title="Base Dem/Wk = Annual Vol Ã· Cust Wks/Yr">Base Dem/Wk</label><div class="rnr-in"><input id="rnrDemandWkCalc" class="rnr-generator" readonly value="â€”"></div></div>
-                <div class="rnr-cell calc cell-readonly"><label title="Adj Dem/Wk = Base Ã— (1+Vol Flex%) Ã— (1+Seasonal%)">Adj Dem/Wk</label><div class="rnr-in"><input id="rnrAdjDemWkCalc" class="rnr-generator" readonly value="â€”"></div></div>
-                <div class="rnr-cell calc cell-readonly"><label title="DPV = Adj Dem/Wk Ã· Cust Days/Wk">DPV</label><div class="rnr-in"><input id="rnrDpvCalc" class="rnr-generator" readonly value="â€”"></div></div>
+                <div class="rnr-cell calc cell-readonly"><label data-i18n="base_dem_wk" title="Base Dem/Wk = Annual Vol Ã· Cust Wks/Yr">Base Dem/Wk</label><div class="rnr-in"><input id="rnrDemandWkCalc" class="rnr-generator" readonly value="â€”"></div></div>
+                <div class="rnr-cell calc cell-readonly"><label data-i18n="adj_dem_wk" title="Adj Dem/Wk = Base Ã— (1+Vol Flex%) Ã— (1+Seasonal%)">Adj Dem/Wk</label><div class="rnr-in"><input id="rnrAdjDemWkCalc" class="rnr-generator" readonly value="â€”"></div></div>
+                <div class="rnr-cell calc cell-readonly"><label data-i18n="dpv" title="DPV = Adj Dem/Wk Ã· Cust Days/Wk">DPV</label><div class="rnr-in"><input id="rnrDpvCalc" class="rnr-generator" readonly value="â€”"></div></div>
             </div>
         </div>
     </section>
@@ -6518,7 +6548,7 @@
         </div>
         <div class="panel-body">
             <div class="rnr-count-row">
-                <label class="rnr-count-label" for="rnrLineCountSelect">Lines Enabled</label>
+                <label class="rnr-count-label" for="rnrLineCountSelect" data-i18n="lines_enabled">Lines Enabled</label>
                 <select id="rnrLineCountSelect" class="rnr-count-select" onchange="rnrSetLineCount(parseInt(this.value, 10))">
                     <option value="1">1</option>
                     <option value="2">2</option>
@@ -6529,7 +6559,7 @@
             </div>
             <div class="rnr-tabs" id="rnrLineTabs"></div>
             <div class="rnr-line-actions">
-                <button type="button" class="btn rnr-reset-line-inline" onclick="rnrClearActiveLine()">Reset this line</button>
+                <button type="button" class="btn rnr-reset-line-inline" onclick="rnrClearActiveLine()" data-i18n="reset_line">Reset this line</button>
             </div>
 
             <!-- Active line editor reuse container -->
@@ -6546,17 +6576,17 @@
             </div>
         </div>
         <div class="panel-body">
-            <div class="rnr-sect-label">Capacity Summary</div>
+            <div class="rnr-sect-label" data-i18n="capacity_summary">Capacity Summary</div>
             <div class="rnr-summary-note">Unit: pcs/week</div>
             <div class="rnr-summary-cards" id="rnrCapacitySummary"></div>
-            <div class="rnr-sect-label">Summary / Conclusion</div>
-            <textarea id="rnrSummaryConclusion" rows="4" placeholder="Overall assessment conclusion..." data-role="conclusion"></textarea>
+            <div class="rnr-sect-label" data-i18n="summary_conclusion">Summary / Conclusion</div>
+            <textarea id="rnrSummaryConclusion" rows="4" data-i18n-ph="ph_conclusion" placeholder="Overall assessment conclusion..." data-role="conclusion"></textarea>
             <div class="rnr-conclusion-row">
-                <span class="rnr-count-label">Re-run Required?</span>
+                <span class="rnr-count-label" data-i18n="rerun_required">Re-run Required?</span>
                 <select id="rnrReRunRequired" class="rnr-rel-select" data-role="conclusion">
-                    <option value="">-- Select --</option>
-                    <option value="Yes">Yes</option>
-                    <option value="No">No</option>
+                    <option value="" data-i18n="select_dash">-- Select --</option>
+                    <option value="Yes" data-i18n="yes">Yes</option>
+                    <option value="No" data-i18n="no">No</option>
                 </select>
             </div>
         </div>
@@ -6791,37 +6821,37 @@
     <!-- PHOTO SOURCE SELECTOR -->
     <div id="photoSourceOverlay" class="photo-source-overlay hidden" onclick="if(event.target===this)closePhotoSourceSelector()">
         <div class="photo-source-sheet">
-            <div class="photo-source-title">Add Photo</div>
+            <div class="photo-source-title" data-i18n="add_photo">Add Photo</div>
             <button type="button" class="photo-source-action" onclick="triggerCameraInput()">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                Take Photo
+                <span data-i18n="take_photo">Take Photo</span>
             </button>
             <button type="button" class="photo-source-action" onclick="triggerExistingPhotoInput()">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M8 8h.01M2 14l5-4 4 3 3-2 8 6"/></svg>
-                Choose Existing Photo
+                <span data-i18n="choose_photo">Choose Existing Photo</span>
             </button>
-            <button type="button" class="photo-source-cancel" onclick="closePhotoSourceSelector()">Cancel</button>
+            <button type="button" class="photo-source-cancel" onclick="closePhotoSourceSelector()" data-i18n="cancel">Cancel</button>
         </div>
     </div>
 
     <div id="rnrResetDialogOverlay" class="rnr-reset-overlay hidden" aria-hidden="true" onclick="if(event.target===this)closeRnrResetDialog()" onkeydown="if(event.key==='Escape')closeRnrResetDialog()">
         <div class="rnr-reset-dialog" role="alertdialog" aria-modal="true" aria-labelledby="rnrResetDialogTitle" aria-describedby="rnrResetDialogBody">
-            <h3 id="rnrResetDialogTitle">Reset entire Run@Rate form?</h3>
-            <p id="rnrResetDialogBody">This will permanently clear project information, demand inputs, all lines, conclusion and rerun selection. EB Report data will not be affected.</p>
+            <h3 id="rnrResetDialogTitle" data-i18n="reset_rnr_title">Reset entire Run@Rate form?</h3>
+            <p id="rnrResetDialogBody" data-i18n="reset_rnr_body">This will permanently clear project information, demand inputs, all lines, conclusion and rerun selection. EB Report data will not be affected.</p>
             <div class="rnr-reset-actions">
-                <button type="button" class="btn" id="rnrResetCancelBtn" onclick="closeRnrResetDialog()">Cancel</button>
-                <button type="button" class="btn rnr-reset-confirm" id="rnrResetConfirmBtn" disabled aria-disabled="true" onclick="confirmRnrResetForm()">Reset Run@Rate</button>
+                <button type="button" class="btn" id="rnrResetCancelBtn" onclick="closeRnrResetDialog()" data-i18n="cancel">Cancel</button>
+                <button type="button" class="btn rnr-reset-confirm" id="rnrResetConfirmBtn" disabled aria-disabled="true" onclick="confirmRnrResetForm()" data-i18n="reset_rnr_btn">Reset Run@Rate</button>
             </div>
         </div>
     </div>
 
     <div id="ebResetDialogOverlay" class="rnr-reset-overlay hidden" aria-hidden="true" onclick="if(event.target===this)closeEbResetDialog()" onkeydown="if(event.key==='Escape')closeEbResetDialog()">
         <div class="rnr-reset-dialog" role="alertdialog" aria-modal="true" aria-labelledby="ebResetDialogTitle" aria-describedby="ebResetDialogBody">
-            <h3 id="ebResetDialogTitle">Reset the entire EB Report?</h3>
-            <p id="ebResetDialogBody">This will permanently remove the current EB Report form data, observations, follow-up information, attached photos, and saved draft from this browser. This action cannot be undone.</p>
+            <h3 id="ebResetDialogTitle" data-i18n="reset_eb_title">Reset the entire EB Report?</h3>
+            <p id="ebResetDialogBody" data-i18n="reset_eb_body">This will permanently remove the current EB Report form data, observations, follow-up information, attached photos, and saved draft from this browser. This action cannot be undone.</p>
             <div class="rnr-reset-actions">
-                <button type="button" class="btn" id="ebResetCancelBtn" onclick="closeEbResetDialog()">Cancel</button>
-                <button type="button" class="btn rnr-reset-confirm" id="ebResetConfirmBtn" disabled aria-disabled="true" onclick="confirmEbResetForm()">Reset EB Report</button>
+                <button type="button" class="btn" id="ebResetCancelBtn" onclick="closeEbResetDialog()" data-i18n="cancel">Cancel</button>
+                <button type="button" class="btn rnr-reset-confirm" id="ebResetConfirmBtn" disabled aria-disabled="true" onclick="confirmEbResetForm()" data-i18n="reset_eb_btn">Reset EB Report</button>
             </div>
         </div>
     </div>
@@ -6836,15 +6866,15 @@
         <div class="bottom-bar-card">
             <button type="button" class="bar-action bar-add" onclick="barAddObservation()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M12 11v6M9 14h6"/></svg>
-                <span class="bar-label">Add Observation</span>
+                <span class="bar-label" data-i18n="add_observation">Add Observation</span>
             </button>
             <button type="button" class="bar-action bar-photo" onclick="barPhoto()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-                <span class="bar-label">Quick Photo</span>
+                <span class="bar-label" data-i18n="quick_photo">Quick Photo</span>
             </button>
             <button type="button" class="bar-action bar-export" id="barExportBtn" aria-disabled="false" onclick="barExport()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>
-                <span class="bar-label">Export Excel</span>
+                <span class="bar-label" data-i18n="export_excel">Export Excel</span>
             </button>
         </div>
     </nav>

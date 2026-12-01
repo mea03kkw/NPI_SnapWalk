@@ -21,7 +21,7 @@ const TEMPLATE = path.join(ROOT, 'src', 'template.html');
 const DIST_DIR = path.join(ROOT, 'dist');
 const DIST_OUTPUT = path.join(DIST_DIR, 'index.html');
 const ROOT_OUTPUT = path.join(ROOT, 'index.html');
-const VERSIONED_OUTPUT = path.join(ROOT, 'NPI_SnapWalk_V2.3.16.01.html');
+const VERSIONED_OUTPUT = path.join(ROOT, 'NPI_SnapWalk_V2.3.17.00.html');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const PUBLIC_OUTPUT = path.join(PUBLIC_DIR, 'index.html');
 

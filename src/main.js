@@ -4,10 +4,123 @@
         let appState = {
             schemaVersion: 1,
             currentModule: MODULES.EB_REPORT,
+            lang: null,
             settings: {
                 lastModule: MODULES.EB_REPORT
             }
         };
+
+        /* ============ BILINGUAL (EN / ZH) ============
+           Display-only: option values, stored drafts, normalizeObsStatus
+           and isSameAsAboveCategory logic stay English. t() is display
+           text only. Language persists in appState.lang (STATE_KEY). */
+        let appLanguage = 'en';
+        function resolveInitialLanguage(saved) {
+            if (saved === 'zh' || saved === 'en') return saved;
+            try {
+                var nav = (navigator && (navigator.language || navigator.userLanguage)) || '';
+                if (/^zh/i.test(nav)) return 'zh';
+            } catch (e) {}
+            return 'en';
+        }
+        function t(key) {
+            var s = STRINGS[key];
+            if (!s) return key;
+            return (appLanguage === 'zh' && s.zh) ? s.zh : s.en;
+        }
+        function catText(label) { return (appLanguage === 'zh' && CATEGORY_ZH[label]) ? CATEGORY_ZH[label] : label; }
+        function statusText(label) { return (appLanguage === 'zh' && STATUS_ZH[label]) ? STATUS_ZH[label] : label; }
+        function setLabelText(el, text) {
+            var req = el.querySelector(':scope > .req');
+            if (req) {
+                for (var i = 0; i < el.childNodes.length; i++) {
+                    var n = el.childNodes[i];
+                    if (n.nodeType === 3) { n.textContent = text + ' '; return; }
+                }
+                el.insertBefore(document.createTextNode(text + ' '), el.firstChild);
+                return;
+            }
+            el.textContent = text;
+        }
+        function refreshLangButtons() {
+            document.querySelectorAll('[data-lang-choice]').forEach(function(btn) {
+                var on = btn.getAttribute('data-lang-choice') === appLanguage;
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+        }
+        function applyLanguage() {
+            document.documentElement.setAttribute('lang', appLanguage === 'zh' ? 'zh-CN' : 'en');
+            document.querySelectorAll('[data-i18n]').forEach(function(el) { setLabelText(el, t(el.getAttribute('data-i18n'))); });
+            document.querySelectorAll('[data-i18n-ph]').forEach(function(el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
+            refreshLangButtons();
+            /* Observation rows: display text only; values/options untouched. */
+            document.querySelectorAll('#observationContainer tr.obs-row-main').forEach(function(row) {
+                var c1 = row.querySelector('.col-item'); if (c1) c1.setAttribute('data-label', t('item'));
+                var c2 = row.querySelector('.col-category'); if (c2) { c2.setAttribute('data-label', t('category')); var m2 = c2.querySelector('.obs-mob-label'); if (m2) setLabelText(m2, t('category')); }
+                var c3 = row.querySelector('.col-process'); if (c3) { c3.setAttribute('data-label', t('process_id')); var m3 = c3.querySelector('.obs-mob-label'); if (m3) setLabelText(m3, t('process_id')); var pi = c3.querySelector('.obs-process-id'); if (pi) pi.setAttribute('placeholder', t('ph_process')); }
+                var c4 = row.querySelector('.col-photo'); if (c4) c4.setAttribute('data-label', t('photo'));
+                var c5 = row.querySelector('.col-date'); if (c5) c5.setAttribute('data-label', t('issue_date'));
+                var del = row.querySelector('.obs-delete-btn'); if (del) del.setAttribute('title', t('delete_obs_title'));
+                var cat = row.querySelector('.obs-category');
+                if (cat) cat.querySelectorAll('option').forEach(function(o) { if (o.value) o.textContent = catText(o.value); });
+                var photoBtn = row.querySelector('.obs-photo-add');
+                if (photoBtn && !photoStore[row.dataset.obsUid]) photoBtn.innerHTML = cameraSvg() + t('photo_btn');
+            });
+            document.querySelectorAll('#observationContainer tr.obs-desc-row').forEach(function(r) {
+                var lbl = r.querySelector('.obs-desc-label'); if (lbl) setLabelText(lbl, t('obs_description'));
+                var ta = r.querySelector('.obs-description');
+                if (ta && ta.getAttribute('placeholder') !== SAME_AS_ABOVE_CATEGORY) ta.setAttribute('placeholder', t('ph_desc'));
+            });
+            document.querySelectorAll('#observationContainer tr.obs-footer-row').forEach(function(r) {
+                var tog = r.querySelector('.obs-detail-toggle');
+                if (tog) { var open = /▲/.test(tog.textContent || ''); tog.textContent = t('follow_details') + (open ? ' ▲' : ' ▾'); }
+                var add = r.querySelector('.obs-add-btn'); if (add) add.textContent = t('add');
+            });
+            document.querySelectorAll('#observationContainer tr.obs-detail-row').forEach(function(r) {
+                var f = r.querySelector('.detail-followup label'); if (f) f.textContent = t('follow_up_result');
+                var fu = r.querySelector('.obs-followup'); if (fu) fu.setAttribute('placeholder', t('ph_follow'));
+                var tg = r.querySelector('.detail-target label'); if (tg) tg.textContent = t('target_date');
+                var cp = r.querySelector('.detail-complete label'); if (cp) cp.textContent = t('complete_date');
+                var dc = r.querySelector('.detail-doc label'); if (dc) dc.textContent = t('support_doc');
+                var sd = r.querySelector('.obs-support-doc'); if (sd) sd.setAttribute('placeholder', t('ph_doc'));
+            });
+            /* Photo slots with a photo: Remove button text. */
+            document.querySelectorAll('#observationContainer .obs-remove-btn').forEach(function(b) { b.textContent = t('remove'); });
+        }
+        function refreshRnrEditorLanguage() {
+            try {
+                var wrap = document.getElementById('rnrActiveEditor');
+                if (!wrap || !window.rnrCollect) return;
+                var input = rnrCollect();
+                rnrState.input = input;
+                var idx = input.activeLineIndex;
+                rnrBuildEditorInto(wrap, input, idx);
+                var computed = rnrComputeAll();
+                rnrState.demand = computed.demand; rnrState.lines = computed.lines;
+                rnrRenderDemand(computed.demand);
+                rnrRenderTabs(input);
+                rnrRenderActiveResults(computed.lines[idx]);
+                rnrRenderConclusion(input);
+                rnrRenderCapacitySummary(input);
+            } catch (e) {}
+        }
+        function setLanguage(lang) {
+            if (lang !== 'zh' && lang !== 'en') return;
+            appLanguage = lang;
+            appState.lang = lang;
+            saveAppState();
+            applyLanguage();
+            refreshRnrEditorLanguage();
+            syncBarExport();
+        }
+        function bindLanguageControls() {
+            var choices = document.querySelectorAll('[data-lang-choice]');
+            choices.forEach(function(btn) {
+                if (btn.getAttribute('data-lang-bound') === '1') return;
+                btn.setAttribute('data-lang-bound', '1');
+                btn.addEventListener('click', function() { setLanguage(btn.getAttribute('data-lang-choice')); });
+            });
+        }
 
         /* ============================================================
            STATE
@@ -473,7 +586,7 @@
         }
 
         function discardDraft() {
-            if (!confirm('Delete the saved draft? All text data saved in browser storage will be permanently removed.')) return;
+            if (!confirm(t('delete_draft_confirm'))) return;
             /* Cancel any pending autosave so a scheduled save cannot
                silently resurrect the draft right after it is deleted. */
             clearTimeout(draftDebounceTimer);
@@ -728,7 +841,7 @@
 
             var catOptions = '<option value="">--</option>';
             CATEGORIES.forEach(function(c) {
-                catOptions += '<option value="' + c.label + '">' + c.label + '</option>';
+                catOptions += '<option value="' + c.label + '">' + catText(c.label) + '</option>';
             });
             var statusValue = (data && data.status) ? normalizeObsStatus(data.status) : DEFAULT_OBS_STATUS;
 
@@ -738,25 +851,25 @@
             tr.dataset.obsId = obsCounter;
             tr.dataset.obsUid = obsUid;
             tr.innerHTML =
-                '<td class="col-item" data-label="Item">' + obsCounter + '</td>' +
-                '<td class="col-category obs-required" data-label="Category">' +
-                    '<span class="obs-mob-label">Category <span class="req">*</span></span>' +
+                '<td class="col-item" data-label="' + t('item') + '">' + obsCounter + '</td>' +
+                '<td class="col-category obs-required" data-label="' + t('category') + '">' +
+                    '<span class="obs-mob-label">' + t('category') + ' <span class="req">*</span></span>' +
                     '<div class="field"><select class="obs-category" required>' + catOptions + '</select></div>' +
                 '</td>' +
-                '<td class="col-process obs-required" data-label="Process ID">' +
-                    '<span class="obs-mob-label">Process ID <span class="req">*</span></span>' +
-                    '<div class="field"><input type="text" class="obs-process-id" placeholder="e.g. OP-15 / Station 3" required></div>' +
+                '<td class="col-process obs-required" data-label="' + t('process_id') + '">' +
+                    '<span class="obs-mob-label">' + t('process_id') + ' <span class="req">*</span></span>' +
+                    '<div class="field"><input type="text" class="obs-process-id" placeholder="' + t('ph_process') + '" required></div>' +
                 '</td>' +
-                '<td class="col-photo" data-label="Photo">' +
+                '<td class="col-photo" data-label="' + t('photo') + '">' +
                     '<div id="photo-slot-' + obsCounter + '">' +
-                        '<button type="button" class="obs-photo-add" onclick="triggerPhotoInput(' + obsCounter + ')">' + cameraSvg() + 'Photo</button>' +
+                        '<button type="button" class="obs-photo-add" onclick="triggerPhotoInput(' + obsCounter + ')">' + cameraSvg() + t('photo_btn') + '</button>' +
                     '</div>' +
                 '</td>' +
-                '<td class="col-date" data-label="Issue Date">' +
+                '<td class="col-date" data-label="' + t('issue_date') + '">' +
                     '<div class="field"><input type="date" class="obs-issue-date" value=""></div>' +
                 '</td>' +
                 '<td class="col-actions">' +
-                    '<button type="button" class="obs-delete-btn" onclick="confirmDeleteObs(' + obsCounter + ')" title="Delete observation"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>' +
+                    '<button type="button" class="obs-delete-btn" onclick="confirmDeleteObs(' + obsCounter + ')" title="' + t('delete_obs_title') + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>' +
                     '<input type="hidden" class="obs-status" value="' + statusValue + '">' +
                 '</td>';
             container.appendChild(tr);
@@ -769,8 +882,8 @@
             descTr.innerHTML =
                 '<td colspan="6">' +
                     '<div class="obs-desc-wrapper">' +
-                        '<label class="obs-desc-label">Observation Description <span class="req">*</span></label>' +
-                        '<textarea class="obs-description" placeholder="Describe the issue, observation, or evidence..." oninput="autoGrow(this)" rows="3" required></textarea>' +
+                        '<label class="obs-desc-label">' + t('obs_description') + ' <span class="req">*</span></label>' +
+                        '<textarea class="obs-description" placeholder="' + t('ph_desc') + '" oninput="autoGrow(this)" rows="3" required></textarea>' +
                         '<input type="hidden" class="obs-owner">' +
                     '</div>' +
                 '</td>';
@@ -782,8 +895,8 @@
             footerTr.innerHTML =
                 '<td colspan="6">' +
                     '<div class="obs-card-footer">' +
-                        '<button type="button" class="obs-detail-toggle" id="detail-toggle-' + obsCounter + '" onclick="toggleDetail(' + obsCounter + ')">Follow-up / Details ▾</button>' +
-                        '<button type="button" class="obs-add-btn btn btn-outline" onclick="addObservationCard()">+ Add</button>' +
+                            '<button type="button" class="obs-detail-toggle" id="detail-toggle-' + obsCounter + '" onclick="toggleDetail(' + obsCounter + ')">' + t('follow_details') + ' ▾</button>' +
+                            '<button type="button" class="obs-add-btn btn btn-outline" onclick="addObservationCard()">' + t('add') + '</button>' +
                     '</div>' +
                 '</td>';
             container.appendChild(footerTr);
@@ -796,10 +909,10 @@
                 '<td colspan="6">' +
                     '<div class="obs-detail-panel">' +
                         '<div class="obs-detail-grid">' +
-                            '<div class="field detail-followup"><label>Follow Up / Result</label><textarea class="obs-followup" placeholder="Action items..." rows="2"></textarea></div>' +
-                            '<div class="field detail-target"><label>Target Date</label><input type="date" class="obs-target-date"></div>' +
-                            '<div class="field detail-complete"><label>Complete Date</label><input type="date" class="obs-complete-date"></div>' +
-                            '<div class="field detail-doc"><label>Supporting Document</label><input type="text" class="obs-support-doc" placeholder="Link or reference"></div>' +
+                            '<div class="field detail-followup"><label>' + t('follow_up_result') + '</label><textarea class="obs-followup" placeholder="' + t('ph_follow') + '" rows="2"></textarea></div>' +
+                            '<div class="field detail-target"><label>' + t('target_date') + '</label><input type="date" class="obs-target-date"></div>' +
+                            '<div class="field detail-complete"><label>' + t('complete_date') + '</label><input type="date" class="obs-complete-date"></div>' +
+                            '<div class="field detail-doc"><label>' + t('support_doc') + '</label><input type="text" class="obs-support-doc" placeholder="' + t('ph_doc') + '"></div>' +
                         '</div>' +
                     '</div>' +
                 '</td>';
@@ -894,14 +1007,18 @@
             if (state && state.currentModule) {
                 appState.schemaVersion = state.schemaVersion || 1;
                 appState.currentModule = state.currentModule;
+                appState.lang = (state.lang === 'zh' || state.lang === 'en') ? state.lang : null;
                 appState.settings = state.settings || { lastModule: appState.currentModule };
             } else {
                 appState = {
                     schemaVersion: 1,
                     currentModule: MODULES.EB_REPORT,
+                    lang: null,
                     settings: { lastModule: MODULES.EB_REPORT }
                 };
             }
+            appLanguage = resolveInitialLanguage(appState.lang);
+            appState.lang = appLanguage;
             return appState;
         }
 
@@ -1159,6 +1276,8 @@
             renderMenuActiveState();
             renderModuleView();
             bindThemeControls();
+            bindLanguageControls();
+            applyLanguage();
             /* The restore banner is set by restoreDraftPhotosAsync with the
                actual photo restore result instead of a fixed reattach notice. */
             logAppEvent('page-load', navigator.userAgent);
@@ -1287,17 +1406,17 @@
             var isHidden = detail.classList.contains('hidden');
             if (isHidden) {
                 detail.classList.remove('hidden');
-                if (toggleBtn) toggleBtn.innerHTML = 'Follow-up / Details ▲';
+                if (toggleBtn) toggleBtn.textContent = t('follow_details') + ' ▲';
                 var ta = detail.querySelector('.obs-followup');
                 if (ta) ta.focus();
             } else {
                 detail.classList.add('hidden');
-                if (toggleBtn) toggleBtn.innerHTML = 'Follow-up / Details ▾';
+                if (toggleBtn) toggleBtn.textContent = t('follow_details') + ' ▾';
             }
         }
 
         function confirmDeleteObs(obsId) {
-            if (confirm('Delete this observation? This cannot be undone.')) {
+            if (confirm(t('delete_obs_confirm'))) {
                 removeObservationCard(obsId);
             }
         }
@@ -1798,14 +1917,14 @@
             }
             slot.innerHTML =
                 '<img class="obs-photo-thumb" src="' + rec.previewUrl + '" alt="Photo" onclick="triggerPhotoInput(' + obsId + ')">' +
-                '<br><button type="button" class="obs-remove-btn" onclick="removePhoto(' + obsId + ')" style="margin-top:4px">Remove</button>';
+                '<br><button type="button" class="obs-remove-btn" onclick="removePhoto(' + obsId + ')" style="margin-top:4px">' + t('remove') + '</button>';
         }
 
         function renderPhotoSlotAdd(obsId, uid) {
             var slot = document.getElementById('photo-slot-' + obsId);
             if (!slot) return;
             slot.innerHTML =
-                '<button type="button" class="obs-photo-add" onclick="triggerPhotoInput(' + obsId + ')">' + cameraSvg() + 'Photo</button>';
+                '<button type="button" class="obs-photo-add" onclick="triggerPhotoInput(' + obsId + ')">' + cameraSvg() + t('photo_btn') + '</button>';
             if (uid) slot.dataset.obsUid = uid;
         }
 
@@ -1815,7 +1934,7 @@
             if (slot.querySelector('.obs-photo-processing')) return;
             var div = document.createElement('div');
             div.className = 'obs-photo-processing';
-            div.textContent = 'Processing photo...';
+            div.textContent = t('processing_photo');
             slot.appendChild(div);
         }
 
@@ -2060,10 +2179,10 @@
             var exportBtn = document.getElementById('exportBtn');
 
             var errors = [];
-            if (!fieldValue('projectName').trim()) errors.push('Project Name is required.');
-            if (!fieldValue('buildIdentity').trim()) errors.push('Build Identity is required.');
-            if (!fieldValue('buildDate')) errors.push('Date is required.');
-            if (!fieldValue('planQuantity')) errors.push('Plan Quantity is required.');
+            if (!fieldValue('projectName').trim()) errors.push(t('req_project'));
+            if (!fieldValue('buildIdentity').trim()) errors.push(t('req_build'));
+            if (!fieldValue('buildDate')) errors.push(t('req_date'));
+            if (!fieldValue('planQuantity')) errors.push(t('req_plan_qty'));
 
             var obsRows = document.querySelectorAll('#observationContainer tr.obs-row-main');
             obsRows.forEach(function(row, index) {
@@ -2078,21 +2197,21 @@
                        replaced by the source description, an edit is checked
                        as-is, and an empty source/description still fails). */
                     if (!obs.parentObsId && !obs.processId.trim()) {
-                        errors.push('Item #' + itemNum + ': "Same as Above" has no source observation above it.');
+                        errors.push(t('req_same_above').replace('N', itemNum));
                     }
                     if (!obs.description.trim()) {
-                        errors.push('Item #' + itemNum + ': Observation Description is required.');
+                        errors.push(t('req_desc').replace('N', itemNum));
                     }
                 } else {
-                    if (!obs.category) errors.push('Item #' + itemNum + ': Category is required.');
-                    if (!obs.processId.trim()) errors.push('Item #' + itemNum + ': Process ID is required.');
-                    if (!obs.description.trim()) errors.push('Item #' + itemNum + ': Observation Description is required.');
+                    if (!obs.category) errors.push(t('req_category').replace('N', itemNum));
+                    if (!obs.processId.trim()) errors.push(t('req_process').replace('N', itemNum));
+                    if (!obs.description.trim()) errors.push(t('req_desc').replace('N', itemNum));
                 }
-                if (!obs.status) errors.push('Item #' + itemNum + ': Status is required.');
+                if (!obs.status) errors.push(t('req_status').replace('N', itemNum));
             });
 
             if (errors.length > 0) {
-                alert('Please fix the following before exporting:\n\n\u2022 ' + errors.join('\n\u2022 '));
+                alert(t('fix_before_export') + '\n\n\u2022 ' + errors.join('\n\u2022 '));
                 return;
             }
 
@@ -2113,7 +2232,7 @@
                 }
             }
 
-            exportBtn.innerText = "Generating...";
+            exportBtn.innerText = t('generating');
             exportBtn.disabled = true;
 
             try {
@@ -2138,11 +2257,17 @@
                 function sectionBar(rr, text) { barRow(rr, text, C.dark, C.white, 18, 11); }
                 function subBar(rr, text) { barRow(rr, text, C.light, 'FF0B3D91', 15, 10); }
 
+                function bil(s) {
+                    if (!s) return '';
+                    if (typeof s === 'string') return s;
+                    return s.en + (s.zh ? '\n' + s.zh : '');
+                }
+                function bilVal(en, zh) { return (en || '') + (zh && zh !== en ? '\n' + zh : ''); }
                 function labelCell(addr, text) {
                     var c = cellAt(addr);
-                    c.value = text;
+                    c.value = bil(text);
                     c.font = { name: FONT, size: 9, color: { argb: C.gray } };
-                    c.alignment = { vertical: 'middle', horizontal: 'left', wrapText: false };
+                    c.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
                     c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C.labelBg } };
                     return c;
                 }
@@ -2166,7 +2291,7 @@
                 }
                 function thCell(addr, text, light) {
                     var c = cellAt(addr);
-                    c.value = text;
+                    c.value = bil(text);
                     c.font = { name: FONT, size: 9, bold: true, color: { argb: light ? 'FF0B3D91' : C.white } };
                     c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: light ? C.light : C.med } };
                     c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
@@ -2178,7 +2303,7 @@
                     labelCell('A' + rr, labelText);
                     merge('D' + rr, LAST_COL + rr);
                     valueCell('D' + rr, valueText || '', { top: true, wrap: true });
-                    rowH(rr, Math.max(18, wrapH(valueText || '', 150, 12)));
+                    rowH(rr, Math.max(36, wrapH(valueText || '', 150, 12)));
                     return rr + 1;
                 }
                 function ebStatusInfo(status) {
@@ -2231,12 +2356,12 @@
                 sectionBar(r, '1. Main Build Information'); r++;
                 // 3-pair info grid: label spans 2 columns, value spans 2 columns.
                 var pairGrid = [
-                    ['Project Name', fieldValue('projectName'),
-                     'Build Identity', fieldValue('buildIdentity'),
-                     'Date', fieldValue('buildDate')],
-                    ['Plan Quantity', fieldValue('planQuantity'),
-                     'Auditor Name', fieldValue('visitorName'),
-                     'Factory / Location / Line', fieldValue('factoryLocation')]
+                    [STRINGS.project_name, fieldValue('projectName'),
+                     STRINGS.build_identity, fieldValue('buildIdentity'),
+                     STRINGS.date, fieldValue('buildDate')],
+                    [STRINGS.plan_quantity, fieldValue('planQuantity'),
+                     STRINGS.auditor_name, fieldValue('visitorName'),
+                     STRINGS.factory_line, fieldValue('factoryLocation')]
                 ];
                 var LAB = [['A', 'B'], ['E', 'F'], ['I', 'J']];
                 var VAL = [['C', 'D'], ['G', 'H'], ['K', 'L']];
@@ -2247,23 +2372,24 @@
                         merge(VAL[pc][0] + r, VAL[pc][1] + r);
                         valueCell(VAL[pc][0] + r, pairGrid[pr][pc * 2 + 1], { dashEmpty: true });
                     }
-                    rowH(r, 18);
+                    rowH(r, 36);
                     r++;
                 }
                 // Special Remark full width (label + wrapped value).
-                r = wideRow(r, 'Special Remark', fieldValue('specialRemark'));
+                r = wideRow(r, STRINGS.special_remark, fieldValue('specialRemark'));
 
                 /* ---- 2. Observations / Issue Tracking ---- */
                 r++; // spacer
                 sectionBar(r, '2. Observations / Issue Tracking'); r++;
                 // Header row: primary columns (A-G) + supporting columns (H-L).
-                var obsHeaders = ['Item', 'Category', 'Process ID / Workstation', 'Observation',
-                    'Photo', 'Owner', 'Status', 'Issue Date', 'Follow-Up / Result', 'Target Date',
-                    'Complete Date', 'Supporting Document'];
+                var obsHeaders = [STRINGS.item, STRINGS.category, STRINGS.process_workstation, STRINGS.observation,
+                    STRINGS.photo, STRINGS.owner, STRINGS.status, STRINGS.issue_date,
+                    { en: 'Follow-Up / Result', zh: '跟进 / 结果' }, STRINGS.target_date,
+                    STRINGS.complete_date, STRINGS.support_doc];
                 for (var hc = 0; hc < obsHeaders.length; hc++) {
                     thCell(String.fromCharCode(65 + hc) + r, obsHeaders[hc], hc >= 7);
                 }
-                rowH(r, 28);
+                rowH(r, 36);
                 r++;
 
                 var itemNum = 0;
@@ -2278,11 +2404,11 @@
                     var st = ebStatusInfo(obs.status);
 
                     valueCell('A' + r, itemNum, { center: true, border: true });
-                    valueCell('B' + r, obs.category || '', { wrap: true, border: true });
+                    valueCell('B' + r, bilVal(obs.category || '', CATEGORY_ZH[obs.category] || ''), { wrap: true, border: true });
                     valueCell('C' + r, obs.processId || '', { wrap: true, border: true });
                     valueCell('D' + r, obs.description || '', { top: true, wrap: true, border: true });
                     valueCell('F' + r, obs.owner || '', { wrap: true, border: true });
-                    valueCell('G' + r, st.label, { center: true, bold: true, fill: st.fill, border: true });
+                    valueCell('G' + r, bilVal(st.label, STATUS_ZH[st.label] || ''), { center: true, bold: true, fill: st.fill, border: true, wrap: true });
                     if (st.color) cellAt('G' + r).font.color = { argb: st.color };
                     valueCell('H' + r, obs.issueDate || '', { wrap: true, border: true });
                     valueCell('I' + r, obs.followUp || '', { top: true, wrap: true, border: true });
@@ -2293,7 +2419,7 @@
                     var photoRec = obs.obsUid ? photoStore[obs.obsUid] : null;
                     var photos = (photoRec && photoRec.blob) ? [photoRec.blob] : [];
 
-                    var obsH = Math.max(20,
+                    var obsH = Math.max(34,
                         wrapH(obs.description, 36, 12),
                         wrapH(obs.followUp, 26, 12),
                         wrapH(obs.supportDoc, 15, 12),
@@ -2355,20 +2481,20 @@
                 sectionBar(r, '3. Build Result Summary'); r++;
                 // Horizontal KPI strip (label row + value row).
                 var kpis = [
-                    ['Actual Build Quantity', fieldValue('actualBuildQty') || '—'],
-                    ['FOR', fieldValue('forRate') || '—'],
-                    ['Bottleneck Cycle Time (s)', fieldValue('bottleneckCycleTime') || '—']
+                    [STRINGS.actual_build_qty, fieldValue('actualBuildQty') || '—'],
+                    [{ en: 'FOR', zh: 'FOR（不良率）' }, fieldValue('forRate') || '—'],
+                    [STRINGS.bottleneck_ct, fieldValue('bottleneckCycleTime') || '—']
                 ];
                 var KPI_BLOCKS = [['A', 'D'], ['E', 'H'], ['I', 'L']];
                 for (var kb = 0; kb < 3; kb++) {
                     merge(KPI_BLOCKS[kb][0] + r, KPI_BLOCKS[kb][1] + r);
                     var kl = cellAt(KPI_BLOCKS[kb][0] + r);
-                    kl.value = kpis[kb][0];
+                    kl.value = bil(kpis[kb][0]);
                     kl.font = { name: FONT, size: 9, bold: true, color: { argb: 'FF0B3D91' } };
                     kl.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C.light } };
-                    kl.alignment = { vertical: 'middle', horizontal: 'center' };
+                    kl.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
                 }
-                rowH(r, 16);
+                rowH(r, 36);
                 r++;
                 for (var kv2 = 0; kv2 < 3; kv2++) {
                     merge(KPI_BLOCKS[kv2][0] + r, KPI_BLOCKS[kv2][1] + r);
@@ -2382,7 +2508,7 @@
                 r++;
 
                 // Overall comments (full width, wrapped).
-                r = wideRow(r, 'Overall Comments & Remarks', fieldValue('commentsRemarks'));
+                r = wideRow(r, STRINGS.comments_remarks, fieldValue('commentsRemarks'));
 
                 /* ---- Footer ---- */
                 merge('A' + r, LAST_COL + r);
@@ -2395,7 +2521,7 @@
                 r++;
 
                 /* ---- Column widths (A..L) ---- */
-                var colWidths = [6, 12, 16, 40, 18, 13, 13, 11, 30, 11, 19, 19];
+                var colWidths = [6, 14, 20, 40, 18, 13, 15, 11, 30, 11, 19, 19];
                 for (var wci = 0; wci < colWidths.length; wci++) {
                     worksheet.getColumn(wci + 1).width = colWidths[wci];
                 }
@@ -2425,7 +2551,7 @@
                 if (finalSizeMB > 20) {
                     var ok = confirm('Final file size: ' + finalSizeMB.toFixed(1) + ' MB.\nThis file is very large and may be difficult to share.\n\nProceed with download?');
                     if (!ok) {
-                        exportBtn.innerText = "Export Build Report to Excel (.xlsx)";
+                        exportBtn.innerText = t('export_build_report');
                         exportBtn.disabled = false;
                         updateExportStats();
                         return;
@@ -2437,7 +2563,7 @@
                 alert("An error occurred while generating Excel: " + err.message);
                 console.error(err);
             } finally {
-                exportBtn.innerText = "Export Build Report to Excel (.xlsx)";
+                exportBtn.innerText = t('export_build_report');
                 exportBtn.disabled = false;
                 updateExportStats();
             }
@@ -2632,12 +2758,12 @@
             if (!barBtn) return;
             var target = document.getElementById(appState.currentModule === MODULES.CAPACITY ? 'rnrExportBtn' : 'exportBtn');
             if (!target) return;
-            var busy = /Generating/i.test(target.textContent || '');
+            var busy = /Generating|生成中/i.test(target.textContent || '');
             var disabled = !!target.disabled;
             barBtn.disabled = disabled;
             barBtn.setAttribute('aria-disabled', disabled ? 'true' : 'false');
             var label = barBtn.querySelector('.bar-label');
-            if (label) label.textContent = busy ? 'Exporting...' : 'Export Excel';
+            if (label) label.textContent = busy ? t('exporting') : t('export_excel');
         }
 
         (function initBarExportMirror() {
@@ -2951,55 +3077,56 @@ function rnrLineName(input, i) {
     return (input.lines[i] && input.lines[i].identity && input.lines[i].identity.processName)
         ? input.lines[i].identity.processName : '';
 }
+function rnrLineLabel(i) { return (appLanguage === 'zh' ? '产线 ' : 'Line ') + (i + 1); }
 function rnrActiveEditorTemplate(lineNo) {
     return [
-    '<div class="rnr-sect-label">Line Identity</div>',
+    '<div class="rnr-sect-label">' + t('line_identity') + '</div>',
     '<div class="rnr-cells">',
-      '<div class="rnr-cell text"><label title="System line identifier">Line</label><div class="rnr-in rnr-static">Line ' + (lineNo + 1) + '</div></div>',
-      '<div class="rnr-cell text"><label title="Process / Name (e.g. Final Assembly, Line 1)">Process / Name</label><div class="rnr-in"><input type="text" id="rnrProcessName"></div></div>',
-      '<div class="rnr-cell text"><label title="Line Location">Location</label><div class="rnr-in"><input type="text" id="rnrLocation"></div></div>',
+      '<div class="rnr-cell text"><label title="System line identifier">' + t('line') + '</label><div class="rnr-in rnr-static">' + rnrLineLabel(lineNo) + '</div></div>',
+      '<div class="rnr-cell text"><label title="Process / Name (e.g. Final Assembly, Line 1)">' + t('process_name') + '</label><div class="rnr-in"><input type="text" id="rnrProcessName"></div></div>',
+      '<div class="rnr-cell text"><label title="Line Location">' + t('location_field') + '</label><div class="rnr-in"><input type="text" id="rnrLocation"></div></div>',
     '</div>',
 
     '<div class="rnr-stage rnr-stage-planned">',
-    '<div class="panel-title">3.1 Planned Capacity</div>',
-    '<div class="rnr-sect-label">Operating (production calendar)</div>',
+    '<div class="panel-title">' + t('planned_capacity') + '</div>',
+    '<div class="rnr-sect-label">' + t('operating') + '</div>',
     '<div class="rnr-cells">',
-      '<div class="rnr-cell"><label title="Shifts per Day">Shifts <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrShiftsPerDay" min="0" step="0.1"><span class="rnr-unit">#</span></div></div>',
-      '<div class="rnr-cell"><label title="Total Hours per Shift">Hrs/Shift <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrHoursPerShift" min="0" step="0.1"><span class="rnr-unit">h</span></div></div>',
-      '<div class="rnr-cell"><label title="Lunch and Breaks per Shift">Break <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrBreakMin" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
+      '<div class="rnr-cell"><label title="Shifts per Day">' + t('shifts') + ' <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrShiftsPerDay" min="0" step="0.1"><span class="rnr-unit">#</span></div></div>',
+      '<div class="rnr-cell"><label title="Total Hours per Shift">' + t('hrs_shift') + ' <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrHoursPerShift" min="0" step="0.1"><span class="rnr-unit">h</span></div></div>',
+      '<div class="rnr-cell"><label title="Lunch and Breaks per Shift">' + t('break_time') + ' <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrBreakMin" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
     '</div>',
     '<div class="rnr-cells">',
-      '<div class="rnr-cell"><label title="Planned Maintenance per Shift">Maint <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrMaintMin" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
-      '<div class="rnr-cell"><label title="Production Days per Week">Prod Days/Wk <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrOpWorkDays" min="0" step="0.1"><span class="rnr-unit">d</span></div></div>',
-      '<div class="rnr-cell"><label title="Production Weeks per Year">Prod Wks/Yr <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrOpWorkWeeks" min="0" step="0.1"><span class="rnr-unit">wk</span></div></div>',
+      '<div class="rnr-cell"><label title="Planned Maintenance per Shift">' + t('maint') + ' <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrMaintMin" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
+      '<div class="rnr-cell"><label title="Production Days per Week">' + t('prod_days_wk') + ' <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrOpWorkDays" min="0" step="0.1"><span class="rnr-unit">d</span></div></div>',
+      '<div class="rnr-cell"><label title="Production Weeks per Year">' + t('prod_wks_yr') + ' <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrOpWorkWeeks" min="0" step="0.1"><span class="rnr-unit">wk</span></div></div>',
     '</div>',
-    '<div class="rnr-sect-label">Planned Losses</div>',
+    '<div class="rnr-sect-label">' + t('planned_losses') + '</div>',
     '<div class="rnr-cells">',
-      '<div class="rnr-cell"><label title="Changeover Time (minutes per changeover)">C/O Time</label><div class="rnr-in"><input type="number" id="rnrChangeoverMin" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
-      '<div class="rnr-cell"><label title="Average Changeovers per Shift">C/O per Shift</label><div class="rnr-in"><input type="number" id="rnrManualChangeovers" min="0" step="any"><span class="rnr-unit">#</span></div></div>',
-      '<div class="rnr-cell"><label title="Inspections per Shift">Insp</label><div class="rnr-in"><input type="number" id="rnrInspMin" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
+      '<div class="rnr-cell"><label title="Changeover Time (minutes per changeover)">' + t('co_time') + '</label><div class="rnr-in"><input type="number" id="rnrChangeoverMin" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
+      '<div class="rnr-cell"><label title="Average Changeovers per Shift">' + t('co_per_shift') + '</label><div class="rnr-in"><input type="number" id="rnrManualChangeovers" min="0" step="any"><span class="rnr-unit">#</span></div></div>',
+      '<div class="rnr-cell"><label title="Inspections per Shift">' + t('insp') + '</label><div class="rnr-in"><input type="number" id="rnrInspMin" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
     '</div>',
     '<div class="rnr-cells">',
-      '<div class="rnr-cell"><label title="Breakdown / Unscheduled Downtime per Shift">Breakdown</label><div class="rnr-in"><input type="number" id="rnrBreakdownMin" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
-      '<div class="rnr-cell"><label title="Expected Scrap and Rework Rate">Scrap %</label><div class="rnr-in"><input type="number" id="rnrScrapPct" min="0" max="100" step="0.1"><span class="rnr-unit">%</span></div></div>',
-      '<div class="rnr-cell"><label title="Machine design cycle time committed for this line">Machine CT</label><div class="rnr-in"><input type="number" id="rnrMcpCycleTime" min="0" step="0.1"><span class="rnr-unit">s</span></div></div>',
+      '<div class="rnr-cell"><label title="Breakdown / Unscheduled Downtime per Shift">' + t('breakdown') + '</label><div class="rnr-in"><input type="number" id="rnrBreakdownMin" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
+      '<div class="rnr-cell"><label title="Expected Scrap and Rework Rate">' + t('scrap_pct') + '</label><div class="rnr-in"><input type="number" id="rnrScrapPct" min="0" max="100" step="0.1"><span class="rnr-unit">%</span></div></div>',
+      '<div class="rnr-cell"><label title="Machine design cycle time committed for this line">' + t('machine_ct') + '</label><div class="rnr-in"><input type="number" id="rnrMcpCycleTime" min="0" step="0.1"><span class="rnr-unit">s</span></div></div>',
     '</div>',
     '<div id="rnrPlannedTrace" class="rnr-oee-calc"></div>',
     '<div id="rnrPlannedRes" class="rnr-out"></div>',
     '</div>',
 
     '<div class="rnr-stage rnr-stage-actual">',
-    '<div class="panel-title">3.2 Actual Run</div>',
-    '<div class="rnr-sect-label">Actual Run Inputs</div>',
+    '<div class="panel-title">' + t('actual_run_title') + '</div>',
+    '<div class="rnr-sect-label">' + t('actual_run_inputs') + '</div>',
     '<div class="rnr-cells">',
-      '<div class="rnr-cell"><label title="Total run duration">Run Min <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrTotalRunMin" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
-      '<div class="rnr-cell"><label title="Actual planned break + maintenance during run">Break Min <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrBreakMinActual" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
-      '<div class="rnr-cell"><label title="Actual changeover, setup, inspection downtime">C/O+Insp <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrCOInspMinActual" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
+      '<div class="rnr-cell"><label title="Total run duration">' + t('run_min') + ' <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrTotalRunMin" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
+      '<div class="rnr-cell"><label title="Actual planned break + maintenance during run">' + t('break_min') + ' <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrBreakMinActual" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
+      '<div class="rnr-cell"><label title="Actual changeover, setup, inspection downtime">' + t('co_insp_min') + ' <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrCOInspMinActual" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
     '</div>',
     '<div class="rnr-cells">',
-      '<div class="rnr-cell"><label title="Actual unplanned downtime">Unpl Min <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrUnplannedMin" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
-      '<div class="rnr-cell"><label title="Total parts produced">Parts <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrTotalParts" min="0" step="1"><span class="rnr-unit">pcs</span></div></div>',
-      '<div class="rnr-cell"><label title="Rejected parts">Reject <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrRejectParts" min="0" step="1"><span class="rnr-unit">pcs</span></div></div>',
+      '<div class="rnr-cell"><label title="Actual unplanned downtime">' + t('unpl_min') + ' <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrUnplannedMin" min="0" step="1"><span class="rnr-unit">min</span></div></div>',
+      '<div class="rnr-cell"><label title="Total parts produced">' + t('parts') + ' <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrTotalParts" min="0" step="1"><span class="rnr-unit">pcs</span></div></div>',
+      '<div class="rnr-cell"><label title="Rejected parts">' + t('reject') + ' <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrRejectParts" min="0" step="1"><span class="rnr-unit">pcs</span></div></div>',
     '</div>',
     '<div class="rnr-cells">',
       '<div class="rnr-kpi" title="Good Qty = Parts Produced − Reject Qty"><span class="rnr-kpi-label">Good Qty</span><span class="rnr-kpi-value" id="rnrGoodQtyKpi">—</span></div>',
@@ -3007,21 +3134,21 @@ function rnrActiveEditorTemplate(lineNo) {
       '<div class="rnr-cell"></div>',
     '</div>',
     '<div class="rnr-cells wide">',
-      '<div class="rnr-cell text wide"><label title="Reason for Rejections">Reject Reason</label><textarea id="rnrRejectReason" rows="2" placeholder="Describe rejection causes..."></textarea></div>',
-      '<div class="rnr-cell text wide"><label title="Run Observation / Comment">Run Note</label><textarea id="rnrRunNote" rows="2" placeholder="Trial observations..."></textarea></div>',
+      '<div class="rnr-cell text wide"><label title="Reason for Rejections">' + t('reject_reason') + '</label><textarea id="rnrRejectReason" rows="2" placeholder="' + t('ph_reject_reason') + '"></textarea></div>',
+      '<div class="rnr-cell text wide"><label title="Run Observation / Comment">' + t('run_note') + '</label><textarea id="rnrRunNote" rows="2" placeholder="' + t('ph_run_note') + '"></textarea></div>',
     '</div>',
     '<div id="rnrRunVal" class="rnr-validation"></div>',
     '</div>',
 
     '<div class="rnr-stage rnr-stage-compare">',
-    '<div class="panel-title">3.3 Capacity Gap Analysis</div>',
+    '<div class="panel-title">' + t('gap_analysis') + '</div>',
     '<div id="rnrCompareRes"></div>',
-    '<div class="rnr-sect-label">Gap Tracking (fill when a gap is detected)</div>',
+    '<div class="rnr-sect-label">' + t('gap_tracking') + '</div>',
     '<div class="rnr-cells">',
-      '<div class="rnr-cell text wide"><label title="Observed cause of any gap">Gap Reason</label><div class="rnr-in"><input type="text" id="rnrGapReasonActive" placeholder="Observed cause..."></div></div>',
+      '<div class="rnr-cell text wide"><label title="Observed cause of any gap">' + t('gap_reason') + '</label><div class="rnr-in"><input type="text" id="rnrGapReasonActive" placeholder="' + t('ph_gap_reason') + '"></div></div>',
     '</div>',
     '<div class="rnr-cells">',
-      '<div class="rnr-cell text wide"><label title="Corrective action to close the gap">Corrective Action</label><div class="rnr-in"><input type="text" id="rnrCorrectiveAction" placeholder="Action..."></div></div>',
+      '<div class="rnr-cell text wide"><label title="Corrective action to close the gap">' + t('corrective_action') + '</label><div class="rnr-in"><input type="text" id="rnrCorrectiveAction" placeholder="' + t('ph_corrective') + '"></div></div>',
     '</div>',
     '</div>'
     ].join('\n');
@@ -3036,9 +3163,9 @@ function rnrRenderTabs(input) {
         if (enabled) {
             var active = (i === input.activeLineIndex);
             var nm = rnrLineName(input, i);
-            html += '<button type="button" class="rnr-tab' + (active ? ' active' : '') + '" onclick="rnrSelectLine(' + i + ')">Line ' + (i + 1) + (nm ? ' &middot; ' + nm : '') + '</button>';
+            html += '<button type="button" class="rnr-tab' + (active ? ' active' : '') + '" onclick="rnrSelectLine(' + i + ')">' + rnrLineLabel(i) + (nm ? ' &middot; ' + nm : '') + '</button>';
         } else {
-            html += '<button type="button" class="rnr-tab disabled">Line ' + (i + 1) + '</button>';
+            html += '<button type="button" class="rnr-tab disabled">' + rnrLineLabel(i) + '</button>';
         }
     }
     wrap.innerHTML = html;
@@ -3298,7 +3425,7 @@ function rnrForceEditorRebuild() {
 }
 
 function rnrClearActiveLine() {
-    if (!window.confirm('Reset Line ' + (rnrState.input.activeLineIndex+1) + '? Project information and other lines will be kept.')) return;
+    if (!window.confirm(t('reset_line_confirm').replace('N', rnrState.input.activeLineIndex + 1))) return;
     rnrState.input.lines[rnrState.input.activeLineIndex] = rnrBlankLine();
     rnrForceEditorRebuild();
     rnrRender();
@@ -4131,11 +4258,11 @@ function rnrBuildSummarySheet(ws, input, lines) {
 
 function exportRunRateExcel() {
     var errors = [];
-    if (!rnrVal('rnrProjectName') || !String(rnrVal('rnrProjectName')).trim()) errors.push('Project Name is required.');
-    if (!rnrVal('rnrBuildIdentity') || !String(rnrVal('rnrBuildIdentity')).trim()) errors.push('Build Identity is required.');
-    if (!rnrVal('rnrBuildDate')) errors.push('Date is required.');
+    if (!rnrVal('rnrProjectName') || !String(rnrVal('rnrProjectName')).trim()) errors.push(t('req_project'));
+    if (!rnrVal('rnrBuildIdentity') || !String(rnrVal('rnrBuildIdentity')).trim()) errors.push(t('req_build'));
+    if (!rnrVal('rnrBuildDate')) errors.push(t('req_date'));
     if (errors.length > 0) {
-        alert('Please fix the following before exporting:\n\n• ' + errors.join('\n• '));
+        alert(t('fix_before_export') + '\n\n• ' + errors.join('\n• '));
         return;
     }
     var input = rnrCollect();
