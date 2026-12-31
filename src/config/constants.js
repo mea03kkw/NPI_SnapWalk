@@ -121,6 +121,7 @@
             manual:              { en: 'Manual', zh: '手动' },
             no_records:          { en: 'No records', zh: '无记录' },
             edit:                { en: 'Edit', zh: '编辑' },
+            for_delete:          { en: 'Delete FOR', zh: '删除不良' },
             bottleneck_ct:       { en: 'Bottleneck Cycle Time (s)', zh: '瓶颈周期（秒）' },
             comments_remarks:    { en: 'Overall Comments & Remarks', zh: '总体意见和备注' },
             add_observation:     { en: 'Add Observation', zh: '新增观察项' },

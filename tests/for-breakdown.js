@@ -214,23 +214,40 @@ function workbookSheets(entries){
     const en=unzip(buf);
     const sheets=workbookSheets(en);
     console.log(' sheets:', sheets.join(' | '));
-    if(sheets.some(s=>s.includes('FOR Breakdown'))) ok('FOR sheet exists'); else no('FOR sheet exists', sheets.join(','));
+    if(sheets.length===1 && sheets[0]==='Build Observation') ok('exactly one worksheet (Build Observation)'); else no('exactly one worksheet', sheets.join(','));
     const sheetPaths=Object.keys(en).filter(k=>k.startsWith('xl/worksheets/sheet'));
     const allTxt=sheetPaths.map(sp=>sheetText(en,sp)).join('\n---\n');
-    console.log(' allTxt head:', allTxt.slice(0,400));
     if(/Unique failed units|不良台数/.test(allTxt)) ok('summary failed-units row'); else no('summary failed-units row');
     if(/Total defects|不良总数/.test(allTxt)) ok('summary total-defects row'); else no('summary total-defects row');
     if(/FOR \(effective\)|采用值/.test(allTxt)) ok('summary effective row'); else no('summary effective row');
-    const forPath=sheetPaths.find(sp=>sheetText(en,sp).includes('Fall-off') || sheetText(en,sp).includes('Loose'));
-    const forTxt=forPath?sheetText(en,forPath):'';
-    console.log(' for sheet path:', forPath||'(none)');
-    if(/Fall-off/.test(forTxt) && /Loose/.test(forTxt) && /Total/.test(forTxt)) ok('FOR sheet rows + total'); else no('FOR sheet rows', forTxt.slice(0,300));
+    if(/3A\. FOR Breakdown/.test(allTxt)) ok('3A appears below Section 3'); else no('3A below Section 3');
+    if(/Fall-off/.test(allTxt) && /Loose/.test(allTxt) && /Total/.test(allTxt)) ok('FOR rows + total'); else no('FOR rows', allTxt.slice(0,300));
     const media=Object.keys(en).filter(k=>k.startsWith('xl/media/')).length;
     console.log(' media:', media, 'sample:', f);
-    // Existing sheet spot-check: Build Observation contains observation markers / header
-    if(sheets[0]==='Build Observation') ok('first sheet unchanged name'); else no('first sheet name', sheets[0]||'(none)');
+    if(media>=1) ok('FOR photos embedded'); else no('FOR photos embedded', String(media));
   } else {
     no('download produced', 'no download event');
+  }
+  // 9-11. Mobile widths: no horizontal overflow, delete label.
+  for(const w of [320,375]){
+    const mp=await browser.newPage({ viewport:{width:w,height:800} });
+    mp.on('dialog', async d=>{ await d.accept(); });
+    await mp.goto(FILE,{waitUntil:'load'});
+    await mp.waitForTimeout(800);
+    await mp.evaluate(()=> setLanguage('en'));
+    await mp.click('#forBreakToggle');
+    await mp.waitForTimeout(200);
+    await mp.click('#forAddBtn');
+    await mp.waitForTimeout(300);
+    const over=await mp.evaluate(()=> document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const delText=await mp.evaluate(()=> { const b=document.querySelector('.for-rec-actions button:last-child'); return b?b.textContent:'(none)'; });
+    if(over<=0) ok(w+'px no horizontal overflow'); else no(w+'px overflow', 'overflow='+over);
+    if(/Delete FOR/.test(delText)) ok(w+'px delete label EN'); else no(w+'px delete label', delText);
+    await mp.evaluate(()=> setLanguage('zh'));
+    await mp.waitForTimeout(300);
+    const delZh=await mp.evaluate(()=> { const b=document.querySelector('.for-rec-actions button:last-child'); return b?b.textContent:'(none)'; });
+    if(/删除不良/.test(delZh)) ok(w+'px delete label ZH'); else no(w+'px delete ZH', delZh);
+    await mp.close();
   }
   await p.close();
   await browser.close();
@@ -278,11 +295,11 @@ function workbookSheets(entries){
       const missing=oldS.filter(s=>!newS.includes(s));
       if(missing.length===0) ok('baseline strings all present in new export'); else no('baseline strings present', missing.join(' | '));
       const extra=newS.filter(s=>!oldS.includes(s));
-      const expectedExtra=['Unique failed units\n不良台数','Total defects\n不良总数','0','FOR (effective)\nFOR（采用值）','FOR source\n来源','Manual\n手动','No\n否','FOR Type\n不良类型','Description\n不良描述','Defect Qty\n不良数量','Photo(s)\n不良照片','No records\n无记录'];
+      const expectedExtra=['Unique failed units\n不良台数','Total defects\n不良总数','0','FOR (effective)\nFOR（采用值）','FOR source\n来源','Manual\n手动','No\n否','FOR Type\n不良类型','Description\n不良描述','Defect Qty\n不良数量','Photo(s)\n不良照片','No records\n无记录','3A. FOR Breakdown / 不良分类明细','Total / 总数'];
       const unexpected=extra.filter(s=>!expectedExtra.includes(s));
       if(unexpected.length===0) ok('extras are exactly the FOR rows'); else no('extras exactly FOR rows', unexpected.join(' | '));
       const newSh=workbookSheets(newE);
-      if(newSh.length===2 && newSh[0]==='Build Observation' && newSh[1].includes('FOR Breakdown')) ok('baseline sheet kept + FOR sheet added'); else no('basline sheet kept + FOR added', newSh.join(','));
+      if(newSh.length===1 && newSh[0]==='Build Observation') ok('baseline sheet kept (single worksheet)'); else no('baseline sheet single', newSh.join(','));
     } else no('baseline compare downloads', 'missing download');
   }catch(e){ no('baseline compare', String(e&&e.message||e)); }
 

@@ -1461,9 +1461,17 @@
                 gap: 12px 12px;
             }
             .s3-qty      { grid-column: 1; }
-            .s3-for      { grid-column: 2; }
+            .s3-for      { grid-column: 1 / -1; }
             .s3-cycle    { grid-column: 1 / -1; }
             .s3-comments { grid-column: 1 / -1; }
+
+            /* FOR Breakdown spans the full width on narrow screens */
+            .for-break-body { width: 100%; box-sizing: border-box; }
+            .for-record { width: 100%; box-sizing: border-box; }
+            .for-record .field input, .for-record .field textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
+            .for-rec-actions { flex-wrap: wrap; }
+            .for-photos { width: 100%; }
+            .for-photos img { max-width: 100%; height: auto; }
 
             /* ===== MOBILE CARD LAYOUT ===== */
             .obs-table thead { display: none; }

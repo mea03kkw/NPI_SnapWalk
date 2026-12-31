@@ -1742,9 +1742,17 @@
                 gap: 12px 12px;
             }
             .s3-qty      { grid-column: 1; }
-            .s3-for      { grid-column: 2; }
+            .s3-for      { grid-column: 1 / -1; }
             .s3-cycle    { grid-column: 1 / -1; }
             .s3-comments { grid-column: 1 / -1; }
+
+            /* FOR Breakdown spans the full width on narrow screens */
+            .for-break-body { width: 100%; box-sizing: border-box; }
+            .for-record { width: 100%; box-sizing: border-box; }
+            .for-record .field input, .for-record .field textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
+            .for-rec-actions { flex-wrap: wrap; }
+            .for-photos { width: 100%; }
+            .for-photos img { max-width: 100%; height: auto; }
 
             /* ===== MOBILE CARD LAYOUT ===== */
             .obs-table thead { display: none; }
@@ -7387,6 +7395,7 @@ const STORAGE_PREFIX = 'npisnapwalk';
             manual:              { en: 'Manual', zh: '手动' },
             no_records:          { en: 'No records', zh: '无记录' },
             edit:                { en: 'Edit', zh: '编辑' },
+            for_delete:          { en: 'Delete FOR', zh: '删除不良' },
             bottleneck_ct:       { en: 'Bottleneck Cycle Time (s)', zh: '瓶颈周期（秒）' },
             comments_remarks:    { en: 'Overall Comments & Remarks', zh: '总体意见和备注' },
             add_observation:     { en: 'Add Observation', zh: '新增观察项' },
@@ -10230,7 +10239,7 @@ function normalizeLine(src, dst) {
                     '<div class="field"><label>' + t('for_photos') + '</label><div class="for-photos" id="for-photos-' + rec.id + '"></div></div>' +
                     '<div class="field"><label>' + t('for_qty') + '</label><input type="number" class="for-qty" min="1" step="1" value="' + String(rec.qty || '').replace(/"/g, '&quot;') + '"></div>' +
                     '<div class="for-rec-actions"><button type="button" class="btn btn-outline" onclick="editForRecord(\'' + rec.id + '\')">' + t('edit') + '</button>' +
-                    '<button type="button" class="btn btn-outline" onclick="confirmDeleteFor(\'' + rec.id + '\')">' + t('delete_obs_title') + '</button></div>' +
+                    '<button type="button" class="btn btn-outline" onclick="confirmDeleteFor(\'' + rec.id + '\')">' + t('for_delete') + '</button></div>' +
                     '<datalist id="forTypeList"><option value="Fall-off / 脱落"></option><option value="Cosmetic / 外观"></option><option value="Function / 功能"></option><option value="Assembly / 装配"></option><option value="Dimension / 尺寸"></option><option value="Other / 其他"></option></datalist>';
                 wrap.appendChild(div);
                 var typeEl = div.querySelector('.for-type');
@@ -11457,6 +11466,100 @@ function normalizeLine(src, dst) {
                 // Overall comments (full width, wrapped).
                 r = wideRow(r, STRINGS.comments_remarks, fieldValue('commentsRemarks'));
 
+                /* ---- 3A FOR Breakdown inside the same Build Observation sheet ----
+                   Photo area is column E (130 px grouping, like the observation
+                   photo). Thumbnails are fitted (never upscaled) to a 122x82 box
+                   keeping aspect ratio, laid horizontally, and the row height
+                   grows to fit them so neighbours never overlap. */
+                {
+                    var SEP_R = r;
+                    sectionBar(SEP_R, '3A. FOR Breakdown / 不良分类明细');
+                    SEP_R++;
+                    var fths = [STRINGS.no || { en: 'No.', zh: '编号' }, STRINGS.for_type, STRINGS.for_desc, STRINGS.for_qty, STRINGS.for_photos];
+                    var TH_COLS = ['A', 'B', 'C', 'D', 'E'];
+                    for (var fh = 0; fh < fths.length; fh++) {
+                        var fhc = worksheet.getCell(TH_COLS[fh] + SEP_R);
+                        fhc.value = bil(fths[fh]);
+                        fhc.font = { name: FONT, size: 9, bold: true, color: { argb: C.white } };
+                        fhc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C.med } };
+                        fhc.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+                    }
+                    rowH(SEP_R, 30);
+                    SEP_R++;
+                    var fnum = 0;
+                    var fTotal = 0;
+                    for (var fi = 0; fi < forState.records.length; fi++) {
+                        var frec = forState.records[fi];
+                        fnum++;
+                        var fqty = parseInt(String(frec.qty || '').trim(), 10);
+                        if (isFinite(fqty) && fqty >= 1) fTotal += fqty;
+                        var fvals = [String(fnum), frec.type || '', frec.desc || '', (isFinite(fqty) && fqty >= 1) ? String(fqty) : '—', ''];
+                        for (var fv = 0; fv < fvals.length; fv++) {
+                            var fcell = worksheet.getCell(TH_COLS[fv] + SEP_R);
+                            fcell.value = fvals[fv];
+                            fcell.font = { name: FONT, size: 10, color: { argb: C.ink } };
+                            fcell.alignment = { vertical: 'top', horizontal: fv === 0 || fv === 3 ? 'center' : 'left', wrapText: true };
+                            fcell.border = { bottom: { style: 'thin', color: { argb: 'FFD1D5DB' } } };
+                        }
+                        var fblobs = [];
+                        (frec.photos || []).forEach(function(uid) {
+                            var r2 = photoStore[uid];
+                            if (r2 && r2.blob) fblobs.push(r2.blob);
+                        });
+                        var fH = Math.max(34, wrapH(frec.type || '', 22, 12), wrapH(frec.desc || '', 42, 12));
+                        if (fblobs.length > 0) {
+                            var F_THUMBS = [];
+                            for (var fpi = 0; fpi < fblobs.length; fpi++) {
+                                var fb64 = await blobToBase64(fblobs[fpi]);
+                                var fdim;
+                                try { fdim = await imageSizeOf(fb64); }
+                                catch (e) { fdim = { w: 4, h: 3 }; }
+                                var fscale = Math.min(122 / fdim.w, 82 / fdim.h, 1);
+                                F_THUMBS.push({
+                                    imageId: workbook.addImage({ base64: fb64, extension: 'jpeg' }),
+                                    w: Math.max(1, Math.round(fdim.w * fscale)),
+                                    h: Math.max(1, Math.round(fdim.h * fscale))
+                                });
+                            }
+                            var fgW = 0;
+                            var maxThumbH = 0;
+                            for (var fti = 0; fti < F_THUMBS.length; fti++) { fgW += (fti > 0 ? 4 : 0) + F_THUMBS[fti].w; if (F_THUMBS[fti].h > maxThumbH) maxThumbH = F_THUMBS[fti].h; }
+                            fH = Math.max(fH, 68, Math.ceil(maxThumbH * 3 / 4) + 6);
+                            var fcursor = Math.max(0, (130 - fgW) / 2);
+                            for (var ftj = 0; ftj < F_THUMBS.length; ftj++) {
+                                /* col 4 = column E in 0-based units (130 px group). */
+                                worksheet.addImage(F_THUMBS[ftj].imageId, {
+                                    tl: {
+                                        col: 4 + fcursor / 67,
+                                        row: SEP_R - 1 + Math.max(0, ((fH * 4 / 3) - F_THUMBS[ftj].h) / 2 / 19)
+                                    },
+                                    ext: { width: F_THUMBS[ftj].w, height: F_THUMBS[ftj].h }
+                                });
+                                fcursor += F_THUMBS[ftj].w + 4;
+                            }
+                        } else {
+                            worksheet.getCell('E' + SEP_R).value = '—';
+                        }
+                        rowH(SEP_R, fH);
+                        SEP_R++;
+                    }
+                    if (forState.records.length === 0) {
+                        merge('A' + SEP_R, 'E' + SEP_R);
+                        var noneCell = worksheet.getCell('A' + SEP_R);
+                        noneCell.value = bilVal('No records', '无记录');
+                        noneCell.font = { name: FONT, size: 10, color: { argb: C.ink } };
+                        noneCell.alignment = { vertical: 'middle', horizontal: 'center' };
+                        rowH(SEP_R, 18);
+                        SEP_R++;
+                    } else {
+                        valueCell('D' + SEP_R, String(fTotal), { center: true, bold: true, border: true });
+                        valueCell('A' + SEP_R, 'Total / 总数', { bold: true, border: true });
+                        rowH(SEP_R, 18);
+                        SEP_R++;
+                    }
+                    r = SEP_R;
+                }
+
                 /* ---- Footer ---- */
                 merge('A' + r, LAST_COL + r);
                 var footCell = cellAt('A' + r);
@@ -11485,105 +11588,6 @@ function normalizeLine(src, dst) {
                 worksheet.pageSetup.printArea = 'A1:' + LAST_COL + (r - 1);
                 worksheet.pageSetup.printTitlesRow = '1:2';
                 worksheet.pageMargins = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 };
-
-                /* ---- FOR Breakdown sheet (new; observation layout untouched) ---- */
-                {
-                    var ws2 = workbook.addWorksheet('FOR Breakdown - 不良分类明细', { views: [{ showGridLines: false }] });
-                    var fths = [STRINGS.no || { en: 'No.', zh: '编号' }, STRINGS.for_type, STRINGS.for_desc, STRINGS.for_qty, STRINGS.for_photos];
-                    var fr2 = 1;
-                    for (var fh = 0; fh < fths.length; fh++) {
-                        var fhc = ws2.getCell(String.fromCharCode(65 + fh) + fr2);
-                        fhc.value = bil(fths[fh]);
-                        fhc.font = { name: FONT, size: 9, bold: true, color: { argb: C.white } };
-                        fhc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C.med } };
-                        fhc.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-                    }
-                    ws2.getRow(fr2).height = 30;
-                    fr2++;
-                    var fnum = 0;
-                    var fTotal = 0;
-                    for (var fi = 0; fi < forState.records.length; fi++) {
-                        var frec = forState.records[fi];
-                        fnum++;
-                        var fqty = parseInt(String(frec.qty || '').trim(), 10);
-                        if (isFinite(fqty) && fqty >= 1) fTotal += fqty;
-                        var fvals = [String(fnum), frec.type || '', frec.desc || '', (isFinite(fqty) && fqty >= 1) ? String(fqty) : '—', ''];
-                        for (var fv = 0; fv < fvals.length; fv++) {
-                            var fcell = ws2.getCell(String.fromCharCode(65 + fv) + fr2);
-                            fcell.value = fvals[fv];
-                            fcell.font = { name: FONT, size: 10, color: { argb: C.ink } };
-                            fcell.alignment = { vertical: 'top', horizontal: fv === 0 || fv === 3 ? 'center' : 'left', wrapText: true };
-                        }
-                        var fblobs = [];
-                        (frec.photos || []).forEach(function(uid) {
-                            var r2 = photoStore[uid];
-                            if (r2 && r2.blob) fblobs.push(r2.blob);
-                        });
-                        var fH = Math.max(34, wrapH(frec.type || '', 22, 12), wrapH(frec.desc || '', 42, 12));
-                        if (fblobs.length > 0) {
-                            var F_THUMBS = [];
-                            for (var fpi = 0; fpi < fblobs.length; fpi++) {
-                                var fb64 = await blobToBase64(fblobs[fpi]);
-                                var fdim;
-                                try { fdim = await imageSizeOf(fb64); }
-                                catch (e) { fdim = { w: 4, h: 3 }; }
-                                var fscale = Math.min(122 / fdim.w, 82 / fdim.h, 1);
-                                F_THUMBS.push({
-                                    imageId: workbook.addImage({ base64: fb64, extension: 'jpeg' }),
-                                    w: Math.max(1, Math.round(fdim.w * fscale)),
-                                    h: Math.max(1, Math.round(fdim.h * fscale))
-                                });
-                            }
-                            var fgW = 0;
-                            for (var fti = 0; fti < F_THUMBS.length; fti++) fgW += (fti > 0 ? 4 : 0) + F_THUMBS[fti].w;
-                            fH = Math.max(fH, 68);
-                            var fcursor = (130 - fgW) / 2;
-                            for (var ftj = 0; ftj < F_THUMBS.length; ftj++) {
-                                ws2.addImage(F_THUMBS[ftj].imageId, {
-                                    tl: {
-                                        col: 4 + fcursor / 67,
-                                        row: fr2 - 1 + Math.max(0, ((fH * 4 / 3) - F_THUMBS[ftj].h) / 2 / 19)
-                                    },
-                                    ext: { width: F_THUMBS[ftj].w, height: F_THUMBS[ftj].h }
-                                });
-                                fcursor += F_THUMBS[ftj].w + 4;
-                            }
-                        } else {
-                            ws2.getCell('E' + fr2).value = '—';
-                        }
-                        ws2.getRow(fr2).height = fH;
-                        fr2++;
-                    }
-                    if (forState.records.length === 0) {
-                        ws2.mergeCells('A' + fr2 + ':E' + fr2);
-                        var noneCell = ws2.getCell('A' + fr2);
-                        noneCell.value = bilVal('No records', '无记录');
-                        noneCell.font = { name: FONT, size: 10, color: { argb: C.ink } };
-                        noneCell.alignment = { vertical: 'middle', horizontal: 'center' };
-                        ws2.getRow(fr2).height = 18;
-                        fr2++;
-                    } else {
-                        ws2.getCell('A' + fr2).value = 'Total / 总数';
-                        var totCell = ws2.getCell('D' + fr2);
-                        totCell.value = String(fTotal);
-                        totCell.font = { name: FONT, size: 11, bold: true, color: { argb: C.ink } };
-                        totCell.alignment = { vertical: 'middle', horizontal: 'center' };
-                        ws2.getRow(fr2).height = 18;
-                        fr2++;
-                    }
-                    var fw = [6, 22, 45, 13, 19];
-                    for (var fwi = 0; fwi < fw.length; fwi++) ws2.getColumn(fwi + 1).width = fw[fwi];
-                    ws2.showGridLines = false;
-                    ws2.properties.defaultRowHeight = 15;
-                    ws2.pageSetup.orientation = 'landscape';
-                    ws2.pageSetup.fitToPage = true;
-                    ws2.pageSetup.fitToWidth = 1;
-                    ws2.pageSetup.fitToHeight = 0;
-                    ws2.pageSetup.paperSize = 9;
-                    ws2.pageSetup.printArea = 'A1:E' + (fr2 - 1);
-                    ws2.pageSetup.printTitlesRow = '1:1';
-                    ws2.pageMargins = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 };
-                }
 
                 var projName = (fieldValue('projectName') || 'Project').replace(/[^a-z0-9]/gi, '_');
                 var buildId = (fieldValue('buildIdentity') || 'Build').replace(/[^a-z0-9]/gi, '_');
