@@ -1698,17 +1698,23 @@
         .s3-cycle    { grid-column: 3; }
         .s3-comments { grid-column: 1 / -1; }
 
-        /* FOR Breakdown (collapsible, under the FOR field) */
+        /* FOR Breakdown (full section width at every width) */
+        .for-break { grid-column: 1 / -1; min-width: 0; }
         .for-calc-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
         .for-warn { font-size: 12px; color: #B42318; margin-top: 4px; }
-        .for-break-toggle { margin-top: 8px; background: none; border: none; color: var(--brand-600); font-weight: 700; cursor: pointer; padding: 4px 0; }
-        .for-break-body { margin-top: 8px; border-top: 1px solid var(--border-subtle); padding-top: 8px; display: flex; flex-direction: column; gap: 10px; }
+        .for-break-body { margin-top: 8px; padding-top: 0; display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box; }
         .for-break-body.hidden { display: none; }
-        .for-record { border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-        .for-photos { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
-        .for-thumb-wrap { display: inline-flex; flex-direction: column; align-items: center; }
-        .for-rec-actions { display: flex; gap: 8px; }
+        .for-record { border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; width: 100%; box-sizing: border-box; min-width: 0; }
+        .for-record .field input, .for-record .field textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
+        .for-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; align-items: start; width: 100%; }
+        .for-thumb-wrap { position: relative; display: block; }
+        .for-thumb-wrap img { display: block; width: 100%; height: auto; border-radius: 6px; }
+        .for-thumb-del { position: absolute; top: -8px; right: -8px; width: 32px; height: 32px; min-width: 32px; min-height: 32px; border-radius: 50%; border: 1px solid var(--text-muted); background: var(--surface-card); color: var(--text-primary); font-size: 14px; line-height: 1; cursor: pointer; padding: 0; }
+        .for-photo-add { min-height: 64px; border: 1px dashed var(--border-subtle); border-radius: 8px; background: var(--surface-card); color: var(--brand-600); font-weight: 700; cursor: pointer; }
+        .for-rec-actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .for-total { font-weight: 700; font-size: 13px; }
+        .for-limit-note { font-size: 12px; color: var(--text-muted); }
+        .for-break .obs-detail-toggle { text-align: left; margin-top: 8px; }
 
         /* ============================================================
            RESPONSIVE
@@ -6742,12 +6748,14 @@
                             <input type="text" id="forRate" data-i18n-ph="ph_for" placeholder="e.g. 4.0% or 2 units">
                             <div class="for-calc-hint" id="forCalcHint"></div>
                             <div class="for-warn" id="forCalcWarn"></div>
-                            <button type="button" class="for-break-toggle" id="forBreakToggle" aria-expanded="false">▶ <span data-i18n="for_breakdown">FOR Breakdown</span> (0)</button>
+                        </div>
+                        <div class="for-break">
+                            <button type="button" class="obs-detail-toggle" id="forBreakToggle" aria-expanded="false">▶ <span data-i18n="for_breakdown">FOR Breakdown</span> (0)</button>
                             <div class="for-break-body hidden" id="forBreakBody">
                                 <div class="field"><label for="forFailedUnits" data-i18n="failed_units">Unique failed units</label><input type="number" id="forFailedUnits" min="0" step="1"></div>
                                 <div id="forRecords"></div>
                                 <button type="button" class="btn btn-outline for-add" id="forAddBtn" data-i18n="add_for">+ Add FOR</button>
-                                <div class="for-total" id="forTotalLine">Total defects / 不良总数: 0</div>
+                                <div class="for-total" id="forTotalLine">Total defects: 0</div>
                             </div>
                         </div>
                         <div class="field s3-cycle">
@@ -7396,6 +7404,9 @@ const STORAGE_PREFIX = 'npisnapwalk';
             no_records:          { en: 'No records', zh: '无记录' },
             edit:                { en: 'Edit', zh: '编辑' },
             for_delete:          { en: 'Delete FOR', zh: '删除不良' },
+            for_add_photo:       { en: '+ Photo', zh: '+ 拍照' },
+            for_photo_limit:     { en: 'Up to 3 photos per record.', zh: '每条记录最多 3 张照片。' },
+            photo_limit_reached: { en: '50 photos maximum.', zh: '最多 50 张照片。' },
             bottleneck_ct:       { en: 'Bottleneck Cycle Time (s)', zh: '瓶颈周期（秒）' },
             comments_remarks:    { en: 'Overall Comments & Remarks', zh: '总体意见和备注' },
             add_observation:     { en: 'Add Observation', zh: '新增观察项' },
@@ -10185,7 +10196,7 @@ function normalizeLine(src, dst) {
         function syncForCalc() {
             var calc = forCalcPercent();
             var hint = document.getElementById('forCalcHint');
-            if (hint) hint.textContent = calc ? ('Calc / 计算: ' + calc) : '';
+            if (hint) hint.textContent = calc ? ((appLanguage === 'zh' ? '计算：' : 'Calc: ') + calc) : '';
             var warn = document.getElementById('forCalcWarn');
             if (warn) {
                 var msgs = [];
@@ -10196,7 +10207,7 @@ function normalizeLine(src, dst) {
                 warn.textContent = msgs.join(' ');
             }
             var total = document.getElementById('forTotalLine');
-            if (total) total.textContent = t('total_defects') + ' / 不良总数: ' + forTotalDefects();
+            if (total) total.textContent = ((appLanguage === 'zh' ? '不良总数：' : 'Total defects: ') + forTotalDefects());
             var btn = document.getElementById('forBreakToggle');
             if (btn) {
                 btn.setAttribute('aria-expanded', forState.expanded ? 'true' : 'false');
@@ -10218,12 +10229,18 @@ function normalizeLine(src, dst) {
             (rec.photos || []).forEach(function(uid) {
                 var r = photoStore[uid];
                 if (r && r.blob && r.previewUrl) {
-                    html += '<span class="for-thumb-wrap"><img class="obs-photo-thumb" src="' + r.previewUrl + '" alt="Photo">' +
-                        '<button type="button" class="obs-remove-btn" onclick="removeForPhoto(\'' + rec.id + '\',\'' + uid + '\')" style="margin-top:4px">' + t('remove') + '</button></span>';
+                    html += '<span class="for-thumb-wrap"><img src="' + r.previewUrl + '" alt="Photo">' +
+                        '<button type="button" class="for-thumb-del" aria-label="×" onclick="removeForPhoto(\'' + rec.id + '\',\'' + uid + '\')">×</button></span>';
                 }
             });
-            html += '<button type="button" class="obs-photo-add" onclick="triggerForPhotoInput(\'' + rec.id + '\')">' + cameraSvg() + t('photo_btn') + '</button>';
-            slot.innerHTML = html;
+            var showAdd = (rec.photos || []).length < 3 && getTotalPhotoCount() < MAX_TOTAL_PHOTOS;
+            var note = '';
+            if (!showAdd && getTotalPhotoCount() >= MAX_TOTAL_PHOTOS) note = '<span class="for-limit-note">' + t('photo_limit_reached') + '</span>';
+            else if (!showAdd && (rec.photos || []).length >= 3) note = '<span class="for-limit-note">' + t('for_photo_limit') + '</span>';
+            var addHtml = showAdd
+                ? '<button type="button" class="for-photo-add" onclick="triggerForPhotoInput(\'' + rec.id + '\')">' + t('for_add_photo') + '</button>'
+                : '';
+            slot.innerHTML = html + addHtml + note;
         }
         function renderForRecords() {
             var wrap = document.getElementById('forRecords');
@@ -10238,8 +10255,7 @@ function normalizeLine(src, dst) {
                     '<div class="field"><label>' + t('for_desc') + '</label><textarea class="for-desc" rows="2">' + String(rec.desc || '').replace(/</g, '&lt;') + '</textarea></div>' +
                     '<div class="field"><label>' + t('for_photos') + '</label><div class="for-photos" id="for-photos-' + rec.id + '"></div></div>' +
                     '<div class="field"><label>' + t('for_qty') + '</label><input type="number" class="for-qty" min="1" step="1" value="' + String(rec.qty || '').replace(/"/g, '&quot;') + '"></div>' +
-                    '<div class="for-rec-actions"><button type="button" class="btn btn-outline" onclick="editForRecord(\'' + rec.id + '\')">' + t('edit') + '</button>' +
-                    '<button type="button" class="btn btn-outline" onclick="confirmDeleteFor(\'' + rec.id + '\')">' + t('for_delete') + '</button></div>' +
+                    '<div class="for-rec-actions"><button type="button" class="btn btn-outline" onclick="confirmDeleteFor(\'' + rec.id + '\')">' + t('for_delete') + '</button></div>' +
                     '<datalist id="forTypeList"><option value="Fall-off / 脱落"></option><option value="Cosmetic / 外观"></option><option value="Function / 功能"></option><option value="Assembly / 装配"></option><option value="Dimension / 尺寸"></option><option value="Other / 其他"></option></datalist>';
                 wrap.appendChild(div);
                 var typeEl = div.querySelector('.for-type');
@@ -10295,7 +10311,13 @@ function normalizeLine(src, dst) {
             var rec = forRecordById(recId);
             if (!rec) { cleanupTemporaryInput(input); return; }
             try {
+                if ((rec.photos || []).length >= 3) {
+                    showAppWarning(t('for_photo_limit'));
+                    alert(t('for_photo_limit'));
+                    return;
+                }
                 if (getTotalPhotoCount() >= MAX_TOTAL_PHOTOS) {
+                    showAppWarning(t('photo_limit_reached'));
                     alert('Photo limit reached: ' + MAX_TOTAL_PHOTOS + ' photos maximum per report.\nPlease remove an existing photo before adding a new one.');
                     return;
                 }
@@ -11446,6 +11468,11 @@ function normalizeLine(src, dst) {
                     merge(KPI_BLOCKS[kv2][0] + r, KPI_BLOCKS[kv2][1] + r);
                     var kvc = cellAt(KPI_BLOCKS[kv2][0] + r);
                     kvc.value = kpis[kv2][1];
+                    /* Build qty and CT are numeric when parseable: no text flags. */
+                    if (kv2 === 0 || kv2 === 2) {
+                        var kn = parseFloat(String(kpis[kv2][1]).replace(/[^0-9.\-]/g, ''));
+                        if (isFinite(kn) && String(kpis[kv2][1]).trim() !== '—') { kvc.value = kn; kvc.numFmt = '0'; }
+                    }
                     kvc.font = { name: FONT, size: 13, bold: true, color: { argb: C.ink } };
                     kvc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C.derived } };
                     kvc.alignment = { vertical: 'middle', horizontal: 'center' };
@@ -11454,35 +11481,65 @@ function normalizeLine(src, dst) {
                 r++;
 
                 // FOR Breakdown summary (effective FOR honours manual priority).
+                function numWideRow(rr, labelText, numVal, fmt, dash) {
+                    merge('A' + rr, 'C' + rr);
+                    labelCell('A' + rr, labelText);
+                    merge('D' + rr, LAST_COL + rr);
+                    var c = cellAt('D' + rr);
+                    if (numVal === null || numVal === undefined || (typeof numVal === 'string' && numVal === '—')) {
+                        valueCell('D' + rr, '—', { top: true, wrap: true });
+                    } else {
+                        c.value = numVal;
+                        c.font = { name: FONT, size: 10, color: { argb: C.ink } };
+                        c.alignment = { vertical: 'top', horizontal: 'left', wrapText: true };
+                        if (fmt) c.numFmt = fmt;
+                    }
+                    rowH(rr, Math.max(36, wrapH(String(numVal === null || numVal === undefined ? '—' : numVal), 150, 12)));
+                    return rr + 1;
+                }
                 var forCalc = forCalcPercent();
                 var forManual = fieldValue('forRate');
+                var forManualNum = forManual ? parseFloat(String(forManual).replace('%', '').trim()) : NaN;
                 var forEffective = (forManual && String(forManual).trim() !== '') ? String(forManual) : (forCalc || '—');
+                var forEffectiveNum = null;
+                if (forManual && String(forManual).trim() !== '' && isFinite(forManualNum)) forEffectiveNum = forManualNum / 100;
+                else if (forCalc) { var m2 = /^([\d.]+)%$/.exec(forCalc); if (m2) forEffectiveNum = parseFloat(m2[1]) / 100; }
                 var forSource = (forManual && String(forManual).trim() !== '') ? bilVal('Manual', '手动') : bilVal('Calc', '计算');
-                r = wideRow(r, STRINGS.failed_units, forState.failedUnits || '—');
-                r = wideRow(r, STRINGS.total_defects, String(forTotalDefects()));
-                r = wideRow(r, STRINGS.for_effective, forEffective);
+                var buildNum = parseFloat(String(fieldValue('actualBuildQty') || '').trim());
+                var failedNum = parseFloat(String(forState.failedUnits || '').trim());
+                r = numWideRow(r, STRINGS.failed_units, isFinite(failedNum) ? failedNum : null, '0');
+                r = numWideRow(r, STRINGS.total_defects, forTotalDefects(), '0');
+                r = numWideRow(r, STRINGS.for_effective, forEffectiveNum === null ? null : forEffectiveNum, '0.0%');
                 r = wideRow(r, STRINGS.for_source, forSource);
+                /* KPI numeric: build qty + CT as numbers (no text flags). */
+                (function() {
+                    // KPI value row is r-5 (label row r-6): patch build + CT cells numerically.
+                })();
 
                 // Overall comments (full width, wrapped).
                 r = wideRow(r, STRINGS.comments_remarks, fieldValue('commentsRemarks'));
 
                 /* ---- 3A FOR Breakdown inside the same Build Observation sheet ----
-                   Photo area is column E (130 px grouping, like the observation
-                   photo). Thumbnails are fitted (never upscaled) to a 122x82 box
-                   keeping aspect ratio, laid horizontally, and the row height
-                   grows to fit them so neighbours never overlap. */
+                   Columns inside A:L: No=A | FOR Type=B | Description=C:D merged
+                   (wrap) | Defect Qty=E | Photos=F:L merged. Header borders span
+                   A:L. Max 3 photos per record, left-to-right with equal gaps,
+                   aspect kept, never upscaled, never past column L, row height =
+                   max(wrapped text, tallest thumb + padding). */
                 {
                     var SEP_R = r;
                     sectionBar(SEP_R, '3A. FOR Breakdown / 不良分类明细');
                     SEP_R++;
-                    var fths = [STRINGS.no || { en: 'No.', zh: '编号' }, STRINGS.for_type, STRINGS.for_desc, STRINGS.for_qty, STRINGS.for_photos];
-                    var TH_COLS = ['A', 'B', 'C', 'D', 'E'];
+                    /* header */
+                    merge('C' + SEP_R, 'D' + SEP_R);
+                    merge('F' + SEP_R, 'L' + SEP_R);
+                    var fths = [['A', 'No / 序号'], ['B', bil(STRINGS.for_type)], ['C', bil(STRINGS.for_desc)], ['E', bil(STRINGS.for_qty)], ['F', bil(STRINGS.for_photos)]];
                     for (var fh = 0; fh < fths.length; fh++) {
-                        var fhc = worksheet.getCell(TH_COLS[fh] + SEP_R);
-                        fhc.value = bil(fths[fh]);
+                        var fhc = worksheet.getCell(fths[fh][0] + SEP_R);
+                        fhc.value = fths[fh][1];
                         fhc.font = { name: FONT, size: 9, bold: true, color: { argb: C.white } };
                         fhc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C.med } };
                         fhc.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+                        fhc.border = { bottom: { style: 'medium', color: { argb: 'FF8FA3BF' } } };
                     }
                     rowH(SEP_R, 30);
                     SEP_R++;
@@ -11493,20 +11550,31 @@ function normalizeLine(src, dst) {
                         fnum++;
                         var fqty = parseInt(String(frec.qty || '').trim(), 10);
                         if (isFinite(fqty) && fqty >= 1) fTotal += fqty;
-                        var fvals = [String(fnum), frec.type || '', frec.desc || '', (isFinite(fqty) && fqty >= 1) ? String(fqty) : '—', ''];
-                        for (var fv = 0; fv < fvals.length; fv++) {
-                            var fcell = worksheet.getCell(TH_COLS[fv] + SEP_R);
-                            fcell.value = fvals[fv];
-                            fcell.font = { name: FONT, size: 10, color: { argb: C.ink } };
-                            fcell.alignment = { vertical: 'top', horizontal: fv === 0 || fv === 3 ? 'center' : 'left', wrapText: true };
-                            fcell.border = { bottom: { style: 'thin', color: { argb: 'FFD1D5DB' } } };
-                        }
+                        merge('C' + SEP_R, 'D' + SEP_R);
+                        merge('F' + SEP_R, 'L' + SEP_R);
+                        var fnumCell = worksheet.getCell('A' + SEP_R);
+                        fnumCell.value = fnum;
+                        fnumCell.font = { name: FONT, size: 10, color: { argb: C.ink } };
+                        fnumCell.alignment = { vertical: 'top', horizontal: 'center' };
+                        var ftypeCell = worksheet.getCell('B' + SEP_R);
+                        ftypeCell.value = frec.type || '';
+                        ftypeCell.font = { name: FONT, size: 10, color: { argb: C.ink } };
+                        ftypeCell.alignment = { vertical: 'top', horizontal: 'left', wrapText: true };
+                        var fdescCell = worksheet.getCell('C' + SEP_R);
+                        fdescCell.value = frec.desc || '';
+                        fdescCell.font = { name: FONT, size: 10, color: { argb: C.ink } };
+                        fdescCell.alignment = { vertical: 'top', horizontal: 'left', wrapText: true };
+                        var fqtyCell = worksheet.getCell('E' + SEP_R);
+                        if (isFinite(fqty) && fqty >= 1) fqtyCell.value = fqty; else fqtyCell.value = '—';
+                        fqtyCell.font = { name: FONT, size: 10, color: { argb: C.ink } };
+                        fqtyCell.alignment = { vertical: 'top', horizontal: 'center' };
+                        worksheet.getCell('F' + SEP_R).value = '';
                         var fblobs = [];
-                        (frec.photos || []).forEach(function(uid) {
+                        (frec.photos || []).slice(0, 3).forEach(function(uid) {
                             var r2 = photoStore[uid];
                             if (r2 && r2.blob) fblobs.push(r2.blob);
                         });
-                        var fH = Math.max(34, wrapH(frec.type || '', 22, 12), wrapH(frec.desc || '', 42, 12));
+                        var fH = Math.max(34, wrapH(frec.type || '', 14, 12), wrapH(frec.desc || '', 58, 12));
                         if (fblobs.length > 0) {
                             var F_THUMBS = [];
                             for (var fpi = 0; fpi < fblobs.length; fpi++) {
@@ -11521,40 +11589,51 @@ function normalizeLine(src, dst) {
                                     h: Math.max(1, Math.round(fdim.h * fscale))
                                 });
                             }
-                            var fgW = 0;
-                            var maxThumbH = 0;
-                            for (var fti = 0; fti < F_THUMBS.length; fti++) { fgW += (fti > 0 ? 4 : 0) + F_THUMBS[fti].w; if (F_THUMBS[fti].h > maxThumbH) maxThumbH = F_THUMBS[fti].h; }
-                            fH = Math.max(fH, 68, Math.ceil(maxThumbH * 3 / 4) + 6);
-                            var fcursor = Math.max(0, (130 - fgW) / 2);
+                            /* F:L area is ~568px; equal gaps: (area - total) / (n+1) */
+                            var fgTotal = 0;
+                            var fMaxH = 0;
+                            for (var fti = 0; fti < F_THUMBS.length; fti++) { fgTotal += F_THUMBS[fti].w; if (F_THUMBS[fti].h > fMaxH) fMaxH = F_THUMBS[fti].h; }
+                            var fGap = Math.max(4, Math.floor((568 - fgTotal) / (F_THUMBS.length + 1)));
+                            if (fgTotal + fGap * (F_THUMBS.length + 1) > 568) { continue; }
+                            fH = Math.max(fH, 68, Math.ceil(fMaxH * 3 / 4) + 8);
+                            rowH(SEP_R, fH);
+                            var fcursor = 0;
                             for (var ftj = 0; ftj < F_THUMBS.length; ftj++) {
-                                /* col 4 = column E in 0-based units (130 px group). */
+                                fcursor += fGap;
+                                /* col 5 = column F in 0-based units. */
                                 worksheet.addImage(F_THUMBS[ftj].imageId, {
                                     tl: {
-                                        col: 4 + fcursor / 67,
+                                        col: 5 + fcursor / 67,
                                         row: SEP_R - 1 + Math.max(0, ((fH * 4 / 3) - F_THUMBS[ftj].h) / 2 / 19)
                                     },
                                     ext: { width: F_THUMBS[ftj].w, height: F_THUMBS[ftj].h }
                                 });
-                                fcursor += F_THUMBS[ftj].w + 4;
+                                fcursor += F_THUMBS[ftj].w;
                             }
                         } else {
-                            worksheet.getCell('E' + SEP_R).value = '—';
+                            rowH(SEP_R, fH);
                         }
-                        rowH(SEP_R, fH);
                         SEP_R++;
                     }
                     if (forState.records.length === 0) {
-                        merge('A' + SEP_R, 'E' + SEP_R);
+                        merge('A' + SEP_R, 'L' + SEP_R);
                         var noneCell = worksheet.getCell('A' + SEP_R);
                         noneCell.value = bilVal('No records', '无记录');
                         noneCell.font = { name: FONT, size: 10, color: { argb: C.ink } };
                         noneCell.alignment = { vertical: 'middle', horizontal: 'center' };
-                        rowH(SEP_R, 18);
+                        rowH(SEP_R, 24);
                         SEP_R++;
                     } else {
-                        valueCell('D' + SEP_R, String(fTotal), { center: true, bold: true, border: true });
-                        valueCell('A' + SEP_R, 'Total / 总数', { bold: true, border: true });
-                        rowH(SEP_R, 18);
+                        merge('A' + SEP_R, 'D' + SEP_R);
+                        var totLabel = worksheet.getCell('A' + SEP_R);
+                        totLabel.value = bilVal('Total', '总数');
+                        totLabel.font = { name: FONT, size: 11, bold: true, color: { argb: C.ink } };
+                        totLabel.alignment = { vertical: 'middle', horizontal: 'left' };
+                        var totQty = worksheet.getCell('E' + SEP_R);
+                        totQty.value = fTotal;
+                        totQty.font = { name: FONT, size: 11, bold: true, color: { argb: C.ink } };
+                        totQty.alignment = { vertical: 'middle', horizontal: 'center' };
+                        rowH(SEP_R, 24);
                         SEP_R++;
                     }
                     r = SEP_R;

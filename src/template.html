@@ -1417,17 +1417,23 @@
         .s3-cycle    { grid-column: 3; }
         .s3-comments { grid-column: 1 / -1; }
 
-        /* FOR Breakdown (collapsible, under the FOR field) */
+        /* FOR Breakdown (full section width at every width) */
+        .for-break { grid-column: 1 / -1; min-width: 0; }
         .for-calc-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
         .for-warn { font-size: 12px; color: #B42318; margin-top: 4px; }
-        .for-break-toggle { margin-top: 8px; background: none; border: none; color: var(--brand-600); font-weight: 700; cursor: pointer; padding: 4px 0; }
-        .for-break-body { margin-top: 8px; border-top: 1px solid var(--border-subtle); padding-top: 8px; display: flex; flex-direction: column; gap: 10px; }
+        .for-break-body { margin-top: 8px; padding-top: 0; display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box; }
         .for-break-body.hidden { display: none; }
-        .for-record { border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-        .for-photos { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
-        .for-thumb-wrap { display: inline-flex; flex-direction: column; align-items: center; }
-        .for-rec-actions { display: flex; gap: 8px; }
+        .for-record { border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; width: 100%; box-sizing: border-box; min-width: 0; }
+        .for-record .field input, .for-record .field textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
+        .for-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; align-items: start; width: 100%; }
+        .for-thumb-wrap { position: relative; display: block; }
+        .for-thumb-wrap img { display: block; width: 100%; height: auto; border-radius: 6px; }
+        .for-thumb-del { position: absolute; top: -8px; right: -8px; width: 32px; height: 32px; min-width: 32px; min-height: 32px; border-radius: 50%; border: 1px solid var(--text-muted); background: var(--surface-card); color: var(--text-primary); font-size: 14px; line-height: 1; cursor: pointer; padding: 0; }
+        .for-photo-add { min-height: 64px; border: 1px dashed var(--border-subtle); border-radius: 8px; background: var(--surface-card); color: var(--brand-600); font-weight: 700; cursor: pointer; }
+        .for-rec-actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .for-total { font-weight: 700; font-size: 13px; }
+        .for-limit-note { font-size: 12px; color: var(--text-muted); }
+        .for-break .obs-detail-toggle { text-align: left; margin-top: 8px; }
 
         /* ============================================================
            RESPONSIVE
@@ -6461,12 +6467,14 @@
                             <input type="text" id="forRate" data-i18n-ph="ph_for" placeholder="e.g. 4.0% or 2 units">
                             <div class="for-calc-hint" id="forCalcHint"></div>
                             <div class="for-warn" id="forCalcWarn"></div>
-                            <button type="button" class="for-break-toggle" id="forBreakToggle" aria-expanded="false">▶ <span data-i18n="for_breakdown">FOR Breakdown</span> (0)</button>
+                        </div>
+                        <div class="for-break">
+                            <button type="button" class="obs-detail-toggle" id="forBreakToggle" aria-expanded="false">▶ <span data-i18n="for_breakdown">FOR Breakdown</span> (0)</button>
                             <div class="for-break-body hidden" id="forBreakBody">
                                 <div class="field"><label for="forFailedUnits" data-i18n="failed_units">Unique failed units</label><input type="number" id="forFailedUnits" min="0" step="1"></div>
                                 <div id="forRecords"></div>
                                 <button type="button" class="btn btn-outline for-add" id="forAddBtn" data-i18n="add_for">+ Add FOR</button>
-                                <div class="for-total" id="forTotalLine">Total defects / 不良总数: 0</div>
+                                <div class="for-total" id="forTotalLine">Total defects: 0</div>
                             </div>
                         </div>
                         <div class="field s3-cycle">

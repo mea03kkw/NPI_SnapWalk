@@ -141,15 +141,23 @@ function workbookSheets(entries){
   const hint4=await p.evaluate(()=> document.getElementById('forCalcHint').textContent);
   if(/4\.2%/.test(hint4)) ok('hint still shows with manual'); else no('hint with manual', hint4);
 
-  // 6. EN/中文 labels
+  // 6. EN/中文 labels (single-language total/calc included)
+  const enSingle=await p.evaluate(()=> ({
+    total: document.getElementById('forTotalLine').textContent,
+    hint: document.getElementById('forCalcHint').textContent
+  }));
+  if(/Total defects: 2/.test(enSingle.total) && !/不良/.test(enSingle.total) && /Calc: 4\.2%/.test(enSingle.hint) && !/计算/.test(enSingle.hint)) ok('EN single-language total/calc'); else no('EN single-language', JSON.stringify(enSingle));
   await p.evaluate(()=> setLanguage('zh'));
   await p.waitForTimeout(500);
   const zhLabels=await p.evaluate(()=> ({
     toggle: document.getElementById('forBreakToggle').textContent,
     failed: document.querySelector('label[for="forFailedUnits"]').textContent,
-    add: document.getElementById('forAddBtn').textContent
+    add: document.getElementById('forAddBtn').textContent,
+    total: document.getElementById('forTotalLine').textContent,
+    hint: document.getElementById('forCalcHint').textContent
   }));
   if(/不良分类明细/.test(zhLabels.toggle) && /不良台数/.test(zhLabels.failed) && /新增/.test(zhLabels.add)) ok('zh labels'); else no('zh labels', JSON.stringify(zhLabels));
+  if(/不良总数：2/.test(zhLabels.total) && !/Total/.test(zhLabels.total) && /计算：4\.2%/.test(zhLabels.hint) && !/Calc/.test(zhLabels.hint)) ok('zh single-language total/calc'); else no('zh single-language', JSON.stringify(zhLabels));
   await p.evaluate(()=> setLanguage('en'));
   await p.waitForTimeout(400);
 
@@ -225,11 +233,19 @@ function workbookSheets(entries){
     const media=Object.keys(en).filter(k=>k.startsWith('xl/media/')).length;
     console.log(' media:', media, 'sample:', f);
     if(media>=1) ok('FOR photos embedded'); else no('FOR photos embedded', String(media));
+    /* A6/A7 numeric cells: sharedStrings-free <c><v>numbers</v></c> in sheet1 */
+    const s1xml=en['xl/worksheets/sheet1.xml'].toString('utf8');
+    const numericCells=[...s1xml.matchAll(/<c r="([A-Z]+\d+)"[^>]*s="(\d+)"[^>]*><v>([^<]+)<\/v><\/c>/g)];
+    const plainNumbers=numericCells.filter(m=>/^-?\d+(\.\d+)?$/.test(m[3]) && !/t="s"/.test(s1xml.slice(s1xml.indexOf(m[0])-50,m[0].length)));
+    console.log(' numeric cells:', numericCells.length, 'plain numbers:', plainNumbers.length);
+    if(plainNumbers.length>=5) ok('quantities/summary are numeric cells'); else no('numeric cells count', String(plainNumbers.length));
+    const styles=en['xl/styles.xml'] ? en['xl/styles.xml'].toString('utf8') : '';
+    if(/0\.0%/.test(styles)) ok('FOR 0.0% format present'); else no('FOR 0.0% format');
   } else {
     no('download produced', 'no download event');
   }
-  // 9-11. Mobile widths: no horizontal overflow, delete label.
-  for(const w of [320,375]){
+  // 9-11. Widths: full-width FOR block, no overflow, delete label, × and limits.
+  for(const w of [1280,768,393,375,320]){
     const mp=await browser.newPage({ viewport:{width:w,height:800} });
     mp.on('dialog', async d=>{ await d.accept(); });
     await mp.goto(FILE,{waitUntil:'load'});
@@ -239,14 +255,52 @@ function workbookSheets(entries){
     await mp.waitForTimeout(200);
     await mp.click('#forAddBtn');
     await mp.waitForTimeout(300);
-    const over=await mp.evaluate(()=> document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    const delText=await mp.evaluate(()=> { const b=document.querySelector('.for-rec-actions button:last-child'); return b?b.textContent:'(none)'; });
-    if(over<=0) ok(w+'px no horizontal overflow'); else no(w+'px overflow', 'overflow='+over);
-    if(/Delete FOR/.test(delText)) ok(w+'px delete label EN'); else no(w+'px delete label', delText);
-    await mp.evaluate(()=> setLanguage('zh'));
+    const met=await mp.evaluate(()=>{
+      const card=document.querySelector('.s3-grid');
+      const block=document.querySelector('.for-break');
+      const br=block.getBoundingClientRect(), cr=card.getBoundingClientRect();
+      return { blockW: Math.round(br.width), cardW: Math.round(cr.width),
+               over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+               editBtn: !!document.querySelector('.for-rec-actions button:first-child:not(.for-thumb-del)') };
+    });
+    if(Math.abs(met.blockW - met.cardW) <= 4) ok(w+'px FOR block full card width'); else no(w+'px block width', JSON.stringify(met));
+    if(met.over<=0) ok(w+'px no horizontal overflow'); else no(w+'px overflow', 'overflow='+met.over);
+    await mp.close();
+  }
+  // × removes photo + big remove buttons gone + Edit gone (desktop page p)
+  const uiExtra=await p.evaluate(()=>({
+    bigRemove: !!document.querySelector('.for-photos .obs-remove-btn'),
+    editCount: [...document.querySelectorAll('.for-rec-actions button')].filter(b=>/Edit|编辑/.test(b.textContent)).length,
+    delCount: [...document.querySelectorAll('.for-rec-actions button')].filter(b=>/Delete FOR|删除不良/.test(b.textContent)).length
+  }));
+  if(!uiExtra.bigRemove) ok('large remove buttons gone'); else no('big remove still present');
+  if(uiExtra.editCount===0) ok('Edit button gone'); else no('Edit still present', String(uiExtra.editCount));
+  if(uiExtra.delCount===1) ok('Delete FOR present'); else no('Delete FOR count', String(uiExtra.delCount));
+  // 4th photo blocked with message (use a temp page to keep counts simple)
+  {
+    const mp=await browser.newPage({ viewport:{width:1280,height:900} });
+    mp.on('dialog', async d=>{ await d.accept(); });
+    await mp.goto(FILE,{waitUntil:'load'});
+    await mp.waitForTimeout(800);
+    await mp.click('#forBreakToggle');
+    await mp.waitForTimeout(200);
+    await mp.click('#forAddBtn');
     await mp.waitForTimeout(300);
-    const delZh=await mp.evaluate(()=> { const b=document.querySelector('.for-rec-actions button:last-child'); return b?b.textContent:'(none)'; });
-    if(/删除不良/.test(delZh)) ok(w+'px delete label ZH'); else no(w+'px delete ZH', delZh);
+    const rid=await mp.evaluate(()=> document.querySelector('.for-record').dataset.recId);
+    for(let i=0;i<3;i++){
+      await mp.evaluate(async (r)=>{
+        const bin=atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==');
+        const by=new Uint8Array(bin.length);
+        for(let j=0;j<bin.length;j++) by[j]=bin.charCodeAt(j);
+        await handleForPhotoCapture({ files:[new Blob([by], {type:'image/png'})] }, r);
+      }, rid);
+      await mp.waitForTimeout(700);
+    }
+    const three=await mp.evaluate(()=> document.querySelectorAll('.for-photos img').length);
+    const addHidden=await mp.evaluate(()=> !document.querySelector('.for-photos .for-photo-add'));
+    const note=await mp.evaluate(()=> document.querySelector('.for-photos .for-limit-note') ? document.querySelector('.for-photos .for-limit-note').textContent : '(none)');
+    if(three===3) ok('3 photos on record'); else no('3 photos', String(three));
+    if(addHidden && /3 photos|50 photos/.test(note)) ok('4th photo blocked with message'); else no('4th blocked', 'addHidden='+addHidden+' note='+note);
     await mp.close();
   }
   await p.close();
@@ -292,10 +346,11 @@ function workbookSheets(entries){
     if(oldE && newE){
       const sOf=e=>{ const ss=(e['xl/sharedStrings.xml']||Buffer.from('')).toString('utf8'); return [...ss.matchAll(/<si>([\s\S]*?)<\/si>/g)].map(x=>[...x[1].matchAll(/<t[^>]*>([^<]*)<\/t>/g)].map(y=>y[1]).join('')); };
       const oldS=sOf(oldE), newS=sOf(newE);
-      const missing=oldS.filter(s=>!newS.includes(s));
+      /* Numeric cells (A6) are now numbers, not shared strings: allow pure-number diffs. */
+      const missing=oldS.filter(s=>!newS.includes(s) && !/^-?\d+(\.\d+)?$/.test(s.trim()));
       if(missing.length===0) ok('baseline strings all present in new export'); else no('baseline strings present', missing.join(' | '));
       const extra=newS.filter(s=>!oldS.includes(s));
-      const expectedExtra=['Unique failed units\n不良台数','Total defects\n不良总数','0','FOR (effective)\nFOR（采用值）','FOR source\n来源','Manual\n手动','No\n否','FOR Type\n不良类型','Description\n不良描述','Defect Qty\n不良数量','Photo(s)\n不良照片','No records\n无记录','3A. FOR Breakdown / 不良分类明细','Total / 总数'];
+      const expectedExtra=['Unique failed units\n不良台数','Total defects\n不良总数','0','FOR (effective)\nFOR（采用值）','FOR source\n来源','Manual\n手动','No / 序号','FOR Type\n不良类型','Description\n不良描述','Defect Qty\n不良数量','Photo(s)\n不良照片','No records\n无记录','3A. FOR Breakdown / 不良分类明细','Total\n总数'];
       const unexpected=extra.filter(s=>!expectedExtra.includes(s));
       if(unexpected.length===0) ok('extras are exactly the FOR rows'); else no('extras exactly FOR rows', unexpected.join(' | '));
       const newSh=workbookSheets(newE);
