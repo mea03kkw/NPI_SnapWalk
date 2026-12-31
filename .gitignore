@@ -28,3 +28,6 @@ Thumbs.db
 
 # Quick-photo smoke screenshots (generated, untracked)
 tests/screenshots/quick-photo/
+
+# Local-only sensitive literal lists (never commit)
+.local/

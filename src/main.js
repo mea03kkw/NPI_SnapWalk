@@ -91,6 +91,7 @@
             });
             /* Photo slots with a photo: Remove button text. */
             document.querySelectorAll('#observationContainer .obs-remove-btn').forEach(function(b) { b.textContent = t('remove'); });
+            renderModeLabel();
         }
         function refreshRnrEditorLanguage() {
             try {
@@ -116,6 +117,9 @@
             saveAppState();
             applyLanguage();
             refreshRnrEditorLanguage();
+            if (appState.currentModule === MODULES.MOLDER && typeof molderRefreshForLanguage === 'function') {
+                molderRefreshForLanguage();
+            }
             syncBarExport();
         }
         function bindLanguageControls() {
@@ -1043,7 +1047,15 @@
         /* Centralized branding renderer. Sets browser tab title,
            header titles, footer, About dialog, and drawer footer
            from config constants. */
-        function renderAppTitle() {
+         function renderModeLabel() {
+            var key = appState.currentModule === MODULES.CAPACITY ? 'rnr_report'
+                : appState.currentModule === MODULES.MOLDER ? 'molder_audit' : 'eb_report';
+            var el = document.getElementById('modeLabel');
+            if (el) el.textContent = t(key);
+        }
+
+         function renderAppTitle() {
+            renderModeLabel();
             var moduleTitle = MODULE_TITLES[appState.currentModule] || '';
             document.title = moduleTitle ? (APP_NAME + ' | ' + moduleTitle) : APP_NAME;
 
@@ -1278,6 +1290,7 @@
             updateAddButtons();
             bindHamburgerMenu();
             initRunRateModule();
+            initMolderModule();
             renderMenuActiveState();
             renderModuleView();
             bindThemeControls();
@@ -2632,30 +2645,67 @@
             overlay.addEventListener('click', function(e) {
                 if (e.target === overlay) closeAppMenu();
             });
+            overlay.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeAppMenu();
+                    btn.focus();
+                } else if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button') {
+                    e.preventDefault();
+                    e.target.click();
+                }
+            });
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && overlay && !overlay.classList.contains('hidden')) {
+                    e.preventDefault();
+                    closeAppMenu();
+                    btn.focus();
+                }
+            });
+            overlay.querySelectorAll('.app-menu-item[role="button"]').forEach(function(item) {
+                item.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        item.click();
+                    } else if (e.key === 'Escape') {
+                        e.preventDefault();
+                        closeAppMenu();
+                        btn.focus();
+                    }
+                });
+            });
         }
 
         function openAppMenu() {
             var overlay = document.getElementById('appMenuOverlay');
             if (!overlay) return;
             overlay.classList.remove('hidden');
+            overlay.removeAttribute('aria-hidden');
             document.body.style.overflow = 'hidden';
+            var first = overlay.querySelector('.app-menu-item[role="button"]');
+            if (first) first.focus();
         }
 
         function closeAppMenu() {
             var overlay = document.getElementById('appMenuOverlay');
             if (!overlay) return;
             overlay.classList.add('hidden');
+            overlay.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
         }
 
         /* ============================================================
-           MODULE SWITCHING (EB <-> Capacity)
+           MODULE SWITCHING (EB <-> Capacity <-> Molder)
            ============================================================ */
-        function switchModule(moduleId) {
-            if (moduleId !== MODULES.EB_REPORT && moduleId !== MODULES.CAPACITY) return;
+         function switchModule(moduleId) {
+            if (moduleId !== MODULES.EB_REPORT && moduleId !== MODULES.CAPACITY && moduleId !== MODULES.MOLDER) return;
             if (moduleId === appState.currentModule) {
                 var openOverlay = document.getElementById('appMenuOverlay');
-                if (openOverlay && !openOverlay.classList.contains('hidden')) closeAppMenu();
+                if (openOverlay && !openOverlay.classList.contains('hidden')) {
+                    closeAppMenu();
+                    var menuBtn0 = document.getElementById('appMenuBtn');
+                    if (menuBtn0) menuBtn0.focus();
+                }
                 return;
             }
             appState.currentModule = moduleId;
@@ -2665,26 +2715,36 @@
             renderMenuActiveState();
             renderModuleView();
             renderAppTitle();
+            var wasOpen = document.getElementById('appMenuOverlay') && !document.getElementById('appMenuOverlay').classList.contains('hidden');
             closeAppMenu();
+            if (wasOpen) { var menuBtn = document.getElementById('appMenuBtn'); if (menuBtn) menuBtn.focus(); }
             syncBarExport();
         }
 
         function renderModuleView() {
             var ebEl = document.getElementById('module-eb');
             var capEl = document.getElementById('module-capacity');
+            var molderEl = document.getElementById('module-molder');
             var current = appState.currentModule;
             if (ebEl) ebEl.classList.toggle('hidden', current !== MODULES.EB_REPORT);
             if (capEl) capEl.classList.toggle('hidden', current !== MODULES.CAPACITY);
+            if (molderEl) molderEl.classList.toggle('hidden', current !== MODULES.MOLDER);
+            /* EB/Add-Observation and Quick-Photo actions are hidden in the
+               molder module; only Export Excel applies there. */
+            var hidden = current === MODULES.MOLDER;
+            document.querySelectorAll('.bottom-bar .bar-add, .bottom-bar .bar-photo').forEach(function (b) {
+                b.classList.toggle('hidden', hidden);
+            });
+            if (current === MODULES.MOLDER && typeof molderRenderActiveScreen === 'function') molderRenderActiveScreen();
         }
 
-        function renderMenuActiveState() {
+         function renderMenuActiveState() {
             var ebItem = document.getElementById('ebMenuItem');
             var capItem = document.getElementById('capacityMenuItem');
-            if (ebItem) ebItem.classList.toggle('app-menu-item-active', appState.currentModule === MODULES.EB_REPORT);
-            if (capItem) capItem.classList.toggle('app-menu-item-active', appState.currentModule === MODULES.CAPACITY);
-            var tabEb = document.getElementById('tabEb'), tabCap = document.getElementById('tabCapacity');
-            if (tabEb) { tabEb.classList.toggle('active', appState.currentModule === MODULES.EB_REPORT); tabEb.setAttribute('aria-selected', String(appState.currentModule === MODULES.EB_REPORT)); }
-            if (tabCap) { tabCap.classList.toggle('active', appState.currentModule === MODULES.CAPACITY); tabCap.setAttribute('aria-selected', String(appState.currentModule === MODULES.CAPACITY)); }
+            var molderItem = document.getElementById('molderMenuItem');
+            if (ebItem) { ebItem.classList.toggle('app-menu-item-active', appState.currentModule === MODULES.EB_REPORT); if (appState.currentModule === MODULES.EB_REPORT) ebItem.setAttribute('aria-current', 'true'); else ebItem.removeAttribute('aria-current'); }
+            if (capItem) { capItem.classList.toggle('app-menu-item-active', appState.currentModule === MODULES.CAPACITY); if (appState.currentModule === MODULES.CAPACITY) capItem.setAttribute('aria-current', 'true'); else capItem.removeAttribute('aria-current'); }
+            if (molderItem) { molderItem.classList.toggle('app-menu-item-active', appState.currentModule === MODULES.MOLDER); if (appState.currentModule === MODULES.MOLDER) molderItem.setAttribute('aria-current', 'true'); else molderItem.removeAttribute('aria-current'); }
         }
 
         function barAddObservation() {
@@ -2692,7 +2752,14 @@
         }
 
         function barExport() {
-            var btn = document.getElementById(appState.currentModule === MODULES.CAPACITY ? 'rnrExportBtn' : 'exportBtn');
+            var barBtn = document.getElementById('barExportBtn');
+            if (barBtn && barBtn.disabled) return;
+            if (appState.currentModule === MODULES.MOLDER) {
+                molderExportFlow();
+                return;
+            }
+            var id = appState.currentModule === MODULES.CAPACITY ? 'rnrExportBtn' : 'exportBtn';
+            var btn = document.getElementById(id);
             if (!btn || btn.disabled) return;
             btn.click();
         }
@@ -2761,8 +2828,28 @@
         function syncBarExport() {
             var barBtn = document.getElementById('barExportBtn');
             if (!barBtn) return;
-            var target = document.getElementById(appState.currentModule === MODULES.CAPACITY ? 'rnrExportBtn' : 'exportBtn');
+            var id = (appState.currentModule === MODULES.CAPACITY) ? 'rnrExportBtn' : (appState.currentModule === MODULES.MOLDER ? null : 'exportBtn');
+            var target = id ? document.getElementById(id) : null;
+            var auditPanel = document.getElementById('mldAuditPanel');
+            var molderList = appState.currentModule === MODULES.MOLDER && auditPanel && auditPanel.classList.contains('hidden');
+            if (appState.currentModule === MODULES.MOLDER && molderList) {
+                barBtn.disabled = true;
+                barBtn.setAttribute('aria-disabled', 'true');
+                barBtn.title = 'Open or create an audit first';
+                var label0 = barBtn.querySelector('.bar-label');
+                if (label0) label0.textContent = t('export_excel');
+                return;
+            }
+            if (appState.currentModule === MODULES.MOLDER) {
+                barBtn.title = '';
+                barBtn.disabled = false;
+                barBtn.setAttribute('aria-disabled', 'false');
+                var mlabel = barBtn.querySelector('.bar-label');
+                if (mlabel) mlabel.textContent = t('export_excel');
+                return;
+            }
             if (!target) return;
+            barBtn.title = '';
             var busy = /Generating|生成中/i.test(target.textContent || '');
             var disabled = !!target.disabled;
             barBtn.disabled = disabled;

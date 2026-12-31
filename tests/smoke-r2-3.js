@@ -125,11 +125,11 @@ async function panelShot(page, obsId, fname) {
     await waitForApp(page);
     ok('App initialised');
     const ver = await page.evaluate(() => { try { return APP_VERSION; } catch { return null; } });
-    ver === 'V2.3.16.01' ? ok(`Version: ${ver}`) : no('Version wrong', `${ver}`);
+    ver === 'V2.3.17.01' ? ok(`Version: ${ver}`) : no('Version wrong', `${ver}`);
 
     // ── Bug 1: RnR alert on live URL ──────────────────────────────────────
     section('L2 — RnR export validation uses browser alert (live)');
-    await page.click('#tabCapacity');
+    await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#capacityMenuItem');
     await page.waitForFunction(
       () => { const el=document.getElementById('module-capacity'); return el&&!el.classList.contains('hidden'); },
       { timeout: 5000 }
@@ -172,7 +172,7 @@ async function panelShot(page, obsId, fname) {
       await setTheme(page, theme);
       await page.goto(LIVE_URL, { waitUntil: 'networkidle', timeout: TIMEOUT_NAV });
       await waitForApp(page);
-      await page.click('#tabEb');
+      await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#ebMenuItem');
       await page.waitForTimeout(300);
 
       const obsId = await addObs(page, 1, 'OP-01', `Live corner test ${label}`);
@@ -213,7 +213,7 @@ async function panelShot(page, obsId, fname) {
     await setTheme(page, 'light');
     await page.goto(LIVE_URL, { waitUntil: 'networkidle', timeout: TIMEOUT_NAV });
     await waitForApp(page);
-    await page.click('#tabEb');
+    await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#ebMenuItem');
     await page.waitForTimeout(300);
     await page.fill('#projectName', 'LIVE-R23-SMOKE');
     await page.waitForTimeout(1000);

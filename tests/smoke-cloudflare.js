@@ -115,7 +115,7 @@ async function addObs(page, categoryIdx, processId, desc) {
     const version = await page.evaluate(() => {
       try { return typeof APP_VERSION !== 'undefined' ? APP_VERSION : null; } catch { return null; }
     });
-    version === 'V2.3.16.01' ? ok(`Version: ${version}`) : no('Version mismatch', `got "${version}"`);
+    version === 'V2.3.17.01' ? ok(`Version: ${version}`) : no('Version mismatch', `got "${version}"`);
 
     // ── No Safari warning ─────────────────────────────────────────────────
     section('S3 — Safari warning absent');
@@ -142,7 +142,7 @@ async function addObs(page, categoryIdx, processId, desc) {
     ebVisible ? ok('EB Report Creator module visible on load') : no('EB module not visible on load');
 
     // Switch to RnR
-    await page.click('#tabCapacity');
+    await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#capacityMenuItem');
     await page.waitForTimeout(400);
     const capVisible = await page.evaluate(() => {
       const el = document.getElementById('module-capacity');
@@ -151,7 +151,7 @@ async function addObs(page, categoryIdx, processId, desc) {
     capVisible ? ok('Run@Rate Creator module opens') : no('Run@Rate module failed to open');
 
     // Switch back to EB
-    await page.click('#tabEb');
+    await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#ebMenuItem');
     await page.waitForTimeout(300);
 
     // ── Danger zone visibility swaps ──────────────────────────────────────
@@ -167,7 +167,7 @@ async function addObs(page, categoryIdx, processId, desc) {
     await closeDrawer(page);
 
     // Switch to RnR
-    await page.click('#tabCapacity');
+    await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#capacityMenuItem');
     await page.waitForTimeout(400);
     await page.click('#appMenuBtn');
     await page.waitForSelector('.app-menu-overlay:not(.hidden)');
@@ -178,7 +178,7 @@ async function addObs(page, categoryIdx, processId, desc) {
     await closeDrawer(page);
 
     // Switch back to EB for reset tests
-    await page.click('#tabEb');
+    await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#ebMenuItem');
     await page.waitForTimeout(300);
 
     // ── EB reset dialog + Cancel ──────────────────────────────────────────
@@ -218,7 +218,7 @@ async function addObs(page, categoryIdx, processId, desc) {
     // Add obs and expand
     await page.goto(LIVE_URL, { waitUntil: 'networkidle', timeout: TIMEOUT_NAV });
     await waitForApp(page);
-    await page.click('#tabEb');
+    await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#ebMenuItem');
     await page.waitForTimeout(300);
     await setTheme(page, 'dark');
 
@@ -269,7 +269,7 @@ async function addObs(page, categoryIdx, processId, desc) {
     await setTheme(page, 'light');
     await page.goto(LIVE_URL, { waitUntil: 'networkidle', timeout: TIMEOUT_NAV });
     await waitForApp(page);
-    await page.click('#tabEb');
+    await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#ebMenuItem');
     await page.waitForTimeout(300);
     await page.fill('#projectName', 'SMOKE-DRAFT-TEST');
     await page.waitForTimeout(1000); // autosave
@@ -313,7 +313,7 @@ async function addObs(page, categoryIdx, processId, desc) {
     await setTheme(page, 'dark');
     await page.goto(LIVE_URL, { waitUntil: 'networkidle', timeout: TIMEOUT_NAV });
     await waitForApp(page);
-    await page.click('#tabEb');
+    await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#ebMenuItem');
     await page.waitForTimeout(300);
     await page.screenshot({ path: path.join(SCREENSHOTS, 'S10-mobile-dark.png') });
     ok('Screenshot S10-mobile-dark.png');

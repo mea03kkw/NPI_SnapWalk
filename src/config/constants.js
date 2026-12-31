@@ -3,15 +3,18 @@
            ============================================================ */
         const MODULES = {
             EB_REPORT: "eb",
-            CAPACITY: "capacity"
+            CAPACITY: "capacity",
+            MOLDER: "molder"
         };
         const MODULE_TITLES = {
             eb: "EB Report Creator",
-            capacity: "Run@Rate Creator"
+            capacity: "Run@Rate Creator",
+            molder: "Injection Molder Audit 注塑供应商审核"
         };
         const MODULE_HEADERS = {
             eb: { desktop: "Engineering Build Report Creator", mobile: "EB Report Creator" },
-            capacity: { desktop: "Run@Rate Creator", mobile: "Run@Rate Creator" }
+            capacity: { desktop: "Run@Rate Creator", mobile: "Run@Rate Creator" },
+            molder: { desktop: "Injection Molder Audit 注塑供应商审核", mobile: "Molder Audit 注塑审核" }
         };
 
         /* ============================================================
@@ -122,7 +125,66 @@
             processing_photo:    { en: 'Processing photo...', zh: '照片处理中...' },
             eb_report:           { en: 'EB Report', zh: 'EB 报告' },
             eb_creator:          { en: 'EB Report Creator', zh: 'EB 报告' },
+            rnr_report:          { en: 'Run@Rate', zh: 'Run@Rate' },
             rnr_creator:         { en: 'Run@Rate Creator', zh: 'Run@Rate' },
+            molder_audit:        { en: 'Molder Audit', zh: '注塑审核' },
+            molder_audit_full:   { en: 'Injection Molder Audit', zh: '注塑供应商审核' },
+            mode_group:          { en: 'Mode', zh: '模式' },
+            molder_list_title:   { en: 'Injection Molder Audits', zh: '注塑供应商审核' },
+            molder_list_helper:  { en: 'Each saved audit is one molder visit. Answers are only ever used for scoring.', zh: '每次保存的审核对应一次注塑供应商访问。答案仅用于评分。' },
+            molder_new_audit:    { en: 'New audit', zh: '新建审核' },
+            molder_back_list:    { en: 'Back to list', zh: '返回列表' },
+            molder_no_audits:    { en: 'No audits yet. Create the first one.', zh: '暂无审核，点击新建。' },
+            molder_open:         { en: 'Open', zh: '打开' },
+            molder_duplicate:    { en: 'Duplicate', zh: '复制' },
+            molder_rename:       { en: 'Rename', zh: '重命名' },
+            molder_delete:       { en: 'Delete', zh: '删除' },
+            molder_delete_confirm: { en: 'Delete audit "{name}"? This cannot be undone.', zh: '删除审核“{name}”？此操作无法撤销。' },
+            molder_rename_prompt: { en: 'New name for this audit:', zh: '此审核的新名称：' },
+            molder_skip_read:    { en: 'That audit could not be read and was skipped.', zh: '该审核无法读取，已跳过。' },
+            molder_score_summary: { en: 'Score summary', zh: '评分汇总' },
+            molder_input_decision: { en: 'Input to decision only', zh: '仅供决策参考' },
+            molder_details:      { en: 'Details', zh: '详情' },
+            molder_hide:         { en: 'Hide', zh: '收起' },
+            molder_na_high:      { en: 'NA count is high. A stated reason is required.', zh: '不适用项较多，需要说明原因。' },
+            molder_open_actions: { en: '{n} open action', zh: '{n} 项待办' },
+            molder_na_count:     { en: '{n} NA', zh: '{n} 不适用' },
+            molder_answered:     { en: '{a}/{t} answered', zh: '已回答 {a}/{t}' },
+            molder_overall_target: { en: 'Overall target: {n}%', zh: '总目标：{n}%' },
+            molder_h_molder:     { en: 'Molder', zh: '注塑供应商' },
+            molder_h_site:       { en: 'Site', zh: '厂区' },
+            molder_h_program:    { en: 'Program / product', zh: '项目 / 产品' },
+            molder_h_type:       { en: 'Audit type', zh: '审核类型' },
+            molder_h_auditors:   { en: 'Auditor(s)', zh: '审核员' },
+            molder_h_date:       { en: 'Audit date', zh: '审核日期' },
+            molder_type_initial: { en: 'Initial qualification', zh: '首次认可' },
+            molder_type_periodic: { en: 'Periodic re-audit', zh: '定期复审' },
+            molder_type_followup: { en: 'Follow-up', zh: '跟进审核' },
+            molder_target:       { en: 'Target %', zh: '目标%' },
+            molder_observations: { en: 'Observations', zh: '观察记录' },
+            molder_action:       { en: 'Action', zh: '措施' },
+            molder_owner:        { en: 'Owner', zh: '责任人' },
+            molder_due:          { en: 'Due', zh: '期限' },
+            molder_add_action:   { en: '+ Add action', zh: '+ 添加措施' },
+            molder_add_photo:    { en: '+ Photo', zh: '+ 照片' },
+            molder_photo_count:  { en: 'Photos: {n}', zh: '照片：{n}' },
+            molder_yes:          { en: 'Yes', zh: '是' },
+            molder_partially:    { en: 'Partially', zh: '部分' },
+            molder_no:           { en: 'No', zh: '否' },
+            molder_na:           { en: 'NA', zh: '不适用' },
+            molder_saving:       { en: 'Saving…', zh: '保存中…' },
+            molder_saved:        { en: 'Saved', zh: '已保存' },
+            molder_save_fail:    { en: 'Could not save: storage full. Your answers are kept on this screen; export an Excel copy now.', zh: '无法保存：存储已满。答案保留在当前屏幕；请立即导出 Excel。' },
+            molder_nothing_export: { en: 'Nothing to export.', zh: '无可导出内容。' },
+            molder_export_fail:  { en: 'Export failed: {e}', zh: '导出失败：{e}' },
+            molder_exported:     { en: 'Exported {f}', zh: '已导出 {f}' },
+            molder_list_skip:    { en: 'One saved audit could not be read and was skipped.', zh: '有一条已保存审核无法读取，已跳过。' },
+            appearance_group:    { en: 'Appearance', zh: '外观' },
+            molder_untitled:     { en: 'Untitled audit', zh: '未命名审核' },
+            molder_copied:       { en: 'Copied as {name}.', zh: '已复制为 {name}。' },
+            molder_modified:     { en: 'modified', zh: '修改于' },
+            molder_section_score: { en: 'Score', zh: '得分' },
+            molder_section_target: { en: 'Target', zh: '目标' },
             customer_demand:     { en: 'Customer Demand Inputs', zh: '客户需求输入' },
             planning_adjust:     { en: 'Planning Adjustment Inputs', zh: '计划调整输入' },
             system_results:      { en: 'System Generated Results', zh: 'System Generated Results' },
@@ -180,8 +242,12 @@
             light:               { en: 'Light', zh: '浅色' },
             dark:                { en: 'Dark', zh: '深色' },
             system:              { en: 'System', zh: '跟随系统' },
-            danger_zone:         { en: 'DANGER ZONE', zh: '危险操作' },
-            appearance:          { en: 'APPEARANCE', zh: '外观' },
+            danger_zone:         { en: 'Danger zone', zh: '危险操作' },
+            appearance:          { en: 'Appearance', zh: '外观' },
+            smart_factory:       { en: 'Smart Factory IoT', zh: '智能工厂物联网' },
+            smart_factory_title: { en: 'Smart Factory IoT (Future)', zh: '智能工厂物联网（未来）' },
+            smart_factory_body:  { en: 'ESP32, sensors, machine connectivity, line monitoring and smart factory exploration.', zh: 'ESP32、传感器、设备连接、产线监控和智能工厂探索。' },
+            future:              { en: 'Future', zh: '未来' },
             reset_eb_title:      { en: 'Reset the entire EB Report?', zh: '清空整个 EB 报告？' },
             reset_eb_body:       { en: 'This will permanently remove the current EB Report form data, observations, follow-up information, attached photos, and saved draft from this browser. This action cannot be undone.', zh: '将永久清除当前 EB 报告表单数据、观察记录、跟进信息、已附照片和已保存草稿，此操作无法撤销。' },
             reset_eb_btn:        { en: 'Reset EB Report', zh: '清空 EB 报告' },
@@ -256,6 +322,12 @@
         const LEGACY_DRAFT_KEY = STORAGE_PREFIX + '-legacy-draft-v1';
         const DRAFT_DEBOUNCE_MS = 500;
         const DRAFT_MAX_AGE_DAYS = 30;
+
+        /* Injection Molder Audit — new keys; existing draft keys untouched. */
+        const MOLDER_REGISTRY_KEY = STORAGE_PREFIX + '-molder-registry-v1';
+        const MOLDER_AUDIT_KEY_PREFIX = STORAGE_PREFIX + '-molder-audit-v1-';
+        const MOLDER_AUDIT_SCHEMA_VERSION = 2;
+        const MOLDER_SAVE_DEBOUNCE_MS = 400;
 
         /* IndexedDB — durable photo persistence for compressed Blobs only.
            No original files, Base64 strings or Data URLs are stored here.

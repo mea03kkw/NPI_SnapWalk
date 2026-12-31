@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const CHROME_EXE = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const FILE = 'file:///C:/Users/310138406/Desktop/Python%20course/M4/NPI_SnapWalk/public/index.html';
+const FILE = 'file:///' + path.resolve(__dirname, '..', 'public', 'index.html').replace(/\\\\/g, '/');
 const SHOTS = path.join(__dirname, 'screenshots', 'r4-preview');
 fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -91,7 +91,7 @@ async function setDark(page) {
     await setLight(page);
 
     const clicked = await page.evaluate(() => {
-      for (const t of document.querySelectorAll('.module-tab')) {
+      for (const t of document.querySelectorAll('#ebMenuItem, #capacityMenuItem, #molderMenuItem')) {
         if (/run|rate/i.test(t.textContent)) { t.click(); return true; }
       }
       return false;

@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const FILE   = 'file:///C:/Users/310138406/Desktop/Python%20course/M4/NPI_SnapWalk/public/index.html';
+const FILE   = 'file:///' + path.resolve(__dirname, '..', 'public', 'index.html').replace(/\\\\/g, '/');
 const SHOTS  = path.join(__dirname, 'screenshots', 'r6-preview');
 fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -210,7 +210,7 @@ async function darkMode(page) {
         isNotPill ? ok('T3 no pill shape module tabs') : no('T3 pill shape', tabsRadius);
 
         // Switch to R@R and check blue active
-        await pg.click('#tabCapacity');
+        await pg.click('#appMenuBtn'); await pg.waitForSelector('#appMenuOverlay:not(.hidden)'); await pg.click('#capacityMenuItem');
         await pg.waitForTimeout(400);
         const rnrBg = await pg.evaluate(() => {
             const t = document.querySelector('#tabCapacity');
@@ -269,7 +269,7 @@ async function darkMode(page) {
         await pg.goto(FILE, { waitUntil: 'domcontentloaded' });
         await lightMode(pg);
 
-        await pg.click('#tabCapacity');
+        await pg.click('#appMenuBtn'); await pg.waitForSelector('#appMenuOverlay:not(.hidden)'); await pg.click('#capacityMenuItem');
         await pg.waitForTimeout(400);
 
         // R@R module visible

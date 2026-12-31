@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const FILE   = 'file:///C:/Users/310138406/Desktop/Python%20course/M4/NPI_SnapWalk/public/index.html';
+const FILE   = 'file:///' + path.resolve(__dirname, '..', 'public', 'index.html').replace(/\\\\/g, '/');
 const SHOTS  = path.join(__dirname, 'screenshots', 'r7-preview');
 fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -187,7 +187,7 @@ async function dark(page) {
         await pg.goto(FILE, { waitUntil: 'domcontentloaded' });
         await light(pg);
 
-        await pg.click('#tabCapacity');
+        await pg.click('#appMenuBtn'); await pg.waitForSelector('#appMenuOverlay:not(.hidden)'); await pg.click('#capacityMenuItem');
         await pg.waitForTimeout(400);
 
         const rnrBg = await pg.evaluate(() => {

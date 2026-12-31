@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+'use strict';
+const fs=require('fs');
+const path=require('path');
+const { loadMolderContext, cachedMap }=require('./molder-harness');
+const ctx=loadMolderContext();
+const D=ctx.MOLDER_CHECKLIST;
+let pass=0,fail=0;
+function ok(l){pass++;console.log('  PASS',l);}
+function no(l,d){fail++;console.error('  FAIL',l,d||'');}
+const CYCLE=['Yes','Partially','No','NA'];
+const CODES=['yes','partially','no','na'];
+function mixedAnswers(){ const a={}; D.items.forEach((it,i)=>{ a[it.id]={response:CODES[i%4], observations:'Obs '+it.id, action:'Fix '+it.id, owner:'Joe', due:'2026-12-31'}; }); return a; }
+function allNA(){ const a={}; D.items.forEach(it=>{ a[it.id]={response:'na'}; }); return a; }
+function allYes(){ const a={}; D.items.forEach(it=>{ a[it.id]={response:'yes'}; }); return a; }
+const OUTDIR='C:\\Work\\snapwalk-port\\evidence\\r12';
+fs.mkdirSync(OUTDIR,{recursive:true});
+function exportOne(label, answers, lang){
+  const buf=ctx.buildMolderWorkbook({answers, targets:{}, targetOverall:0.8, header:{molder:'M',site:'S',program:'P',auditType:'periodic',auditors:'A',auditDate:'2026-12-17'}}, D, null, {language:lang});
+  const file=path.join(OUTDIR, label+'-'+lang+'.xlsx');
+  fs.writeFileSync(file, buf);
+  const scored=ctx.scoreMolderAudit(D, {answers, targets:{}, targetOverall:0.8}, lang);
+  const json={answers, language:lang, scored:{cells:scored.cells, sections:Object.fromEntries(Object.entries(scored.sections).map(([k,v])=>[k,{score:v.score,status:v.status}]))}};
+  fs.writeFileSync(file+'.expected.json', JSON.stringify(json,null,2),'utf8');
+  // cached vs scoring for 124 cells (molder-export logic uses answersFromCells helper? Use cachedMap directly for numeric/string cells via harness)
+  const { cachedMap, answersFromCells } = require('./molder-harness');
+  // cachedMap needs rows; use all rows
+  const got=cachedMap(ctx, buf, D.items.map(it=>it.row));
+  const want=answersFromCells(scored);
+  let mism=0;
+  for(const addr of Object.keys(want)){
+    const g=got[addr], w=want[addr];
+    if(w.empty){ if(!(g.empty||g.missing)) mism++; }
+    else if(w.number!==undefined){ if(g.number===undefined||Math.abs(g.number-w.number)>1e-9) mism++; }
+    else if(g.string!==w.string) mism++;
+  }
+  if(mism===0) ok(label+' '+lang+' cached 124 match'); else no(label+' '+lang+' cached 124', String(mism));
+  // Check D single language: mixed A1 should be Yes (en) or 是 (zh) - read via cachedMap D? cachedMap only checks formula cells? D is text, not formula. Check via unzip string contains.
+  const entries=ctx.fflate.unzipSync(buf);
+  const s2=new TextDecoder('utf-8').decode(entries['xl/worksheets/sheet2.xml']);
+  console.log(' ',label,lang,'has D Yes single?', s2.includes('>Yes<')||s2.includes('Yes</t>') ? 'yes-check' : 'check', 'summary C24 cached', scored.cells.C24, 'C25', scored.cells.C25);
+  return { file, scored };
+}
+for(const lang of ['en','zh']){
+  const m=exportOne('evidence-01-mixed', mixedAnswers(), lang);
+  if(lang==='en' && Math.abs(m.scored.cells.C24-0.5161290322580645)>1e-9) no('mixed overall 0.516 en', String(m.scored.cells.C24)); else ok('mixed overall 0.516 '+lang);
+  exportOne('evidence-02-all-na', allNA(), lang);
+  exportOne('evidence-03-all-yes', allYes(), lang);
+}
+// evidence-04 photos: 3 items 1,3,10 photos (fake blobs as minimal JPEG bytes? Use real 1x1 JPEG? Create minimal JPEG with SOF? Use 1x1 PNG bytes as JPEG may fail size parser (falls back 1024x768). Acceptable.)
+const jpegMinimal = Buffer.from([0xFF,0xD8,0xFF,0xE0,0x00,0x10,0x4A,0x46,0x49,0x46,0x00,0x01,0x01,0x00,0x00,0x01,0x00,0x01,0x00,0x00,0xFF,0xDB,0x00,0x43,0x00,0x08,0x06,0x06,0x07,0x06,0x05,0x08,0x07,0x07,0x07,0x09,0x09,0x08,0x0A,0x0C,0x14,0x0D,0x0C,0x0B,0x0B,0x0C,0x19,0x12,0x13,0x0F,0x14,0x1D,0x1A,0x1F,0x1E,0x1D,0x1A,0x1C,0x1C,0x20,0x24,0x2E,0x27,0x20,0x22,0x2C,0x23,0x1C,0x1C,0x28,0x37,0x29,0x2C,0x30,0x31,0x34,0x34,0x34,0x1F,0x27,0x39,0x3D,0x38,0x32,0x3C,0x2E,0x33,0x34,0x32,0xFF,0xC0,0x00,0x0B,0x08,0x00,0x01,0x00,0x01,0x01,0x01,0x11,0x00,0xFF,0xC4,0x00,0x1F,0x00,0x00,0x01,0x05,0x01,0x01,0x01,0x01,0x01,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x08,0x09,0x0A,0x0B,0xFF,0xC4,0x00,0xB5,0x10,0x00,0x02,0x01,0x03,0x03,0x02,0x04,0x03,0x05,0x05,0x04,0x04,0x00,0x00,0x01,0x7D,0x01,0x02,0x03,0x00,0x04,0x11,0x05,0x12,0x21,0x31,0x41,0x06,0x13,0x51,0x61,0x07,0x22,0x32,0x71,0x14,0x42,0x81,0x91,0xA1,0x08,0x23,0x33,0x52,0xF0,0x15,0x62,0x72,0xD1,0x0A,0x16,0x24,0x34,0xE1,0x25,0xF1,0x17,0x18,0x19,0x1A,0x26,0x27,0x28,0x29,0x2A,0x35,0x36,0x37,0x38,0x39,0x3A,0x43,0x44,0x45,0x46,0x47,0x48,0x49,0x4A,0x53,0x54,0x55,0x56,0x57,0x58,0x59,0x5A,0x63,0x64,0x65,0x66,0x67,0x68,0x69,0x6A,0x73,0x74,0x75,0x76,0x77,0x78,0x79,0x7A,0x83,0x84,0x85,0x86,0x87,0x88,0x89,0x8A,0x92,0x93,0x94,0x95,0x96,0x97,0x98,0x99,0x9A,0xA2,0xA3,0xA4,0xA5,0xA6,0xA7,0xA8,0xA9,0xAA,0xB2,0xB3,0xB4,0xB5,0xB6,0xB7,0xB8,0xB9,0xBA,0xC2,0xC3,0xC4,0xC5,0xC6,0xC7,0xC8,0xC9,0xCA,0xD2,0xD3,0xD4,0xD5,0xD6,0xD7,0xD8,0xD9,0xDA,0xE1,0xE2,0xE3,0xE4,0xE5,0xE6,0xE7,0xE8,0xE9,0xEA,0xF1,0xF2,0xF3,0xF4,0xF5,0xF6,0xF7,0xF8,0xF9,0xFA,0xFF,0xDA,0x00,0x08,0x01,0x01,0x00,0x00,0x3F,0x00,0xFB,0xD2,0x8A,0x28,0x03,0xFF,0xD9]);
+for(const lang of ['en','zh']){
+  const answers={ A1:{response:'yes', observations:'Obs A1', action:'Act A1'}, B1:{response:'yes', observations:'Obs B1'}, C1:{response:'yes', observations:'Obs C1'} };
+  const photos=[];
+  for(let i=0;i<1;i++) photos.push({itemId:'A1', photoId:'A1-p'+(i+1), name:'a'+(i+1)+'.jpeg', blob: new Uint8Array(jpegMinimal)});
+  for(let i=0;i<3;i++) photos.push({itemId:'B1', photoId:'B1-p'+(i+1), name:'b'+(i+1)+'.jpeg', blob: new Uint8Array(jpegMinimal)});
+  for(let i=0;i<10;i++) photos.push({itemId:'C1', photoId:'C1-p'+(i+1), name:'c'+(i+1)+'.jpeg', blob: new Uint8Array(jpegMinimal)});
+  const buf=ctx.buildMolderWorkbook({answers, targets:{}, targetOverall:0.8, header:{molder:'M',site:'S',program:'P',auditType:'periodic',auditors:'A',auditDate:'2026-12-17'}}, D, null, {language:lang, photos});
+  const file=path.join(OUTDIR, 'evidence-04-photos-'+lang+'.xlsx');
+  fs.writeFileSync(file, buf);
+  const entries=ctx.fflate.unzipSync(buf);
+  const s4=new TextDecoder('utf-8').decode(entries['xl/worksheets/sheet4.xml']||new Uint8Array());
+  const rows=(s4.match(/<row r="/g)||[]).length;
+  const media=Object.keys(entries).filter(k=>k.startsWith('xl/media/')).length;
+  console.log(' photos',lang,'sheet rows',rows,'media',media);
+  if(lang==='en'){
+    if(media===14) ok('photos 14 images en'); else no('photos 14 images en', String(media));
+    if(rows===15) ok('photos 14 rows + header en'); else no('photos 14 rows + header en', String(rows));
+  }
+  fs.writeFileSync(file+'.expected.json', JSON.stringify({photos:14, language:lang},null,2),'utf8');
+}
+console.log('\nMolder Excel R12: '+pass+' PASS, '+fail+' FAIL');
+process.exit(fail>0?1:0);

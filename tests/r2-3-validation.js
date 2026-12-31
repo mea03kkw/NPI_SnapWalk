@@ -170,7 +170,7 @@ async function panelShot(page, obsId, filename) {
     await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
     await waitForApp(page);
     // Switch to RnR module
-    await page.click('#tabCapacity');
+    await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#capacityMenuItem');
     await page.waitForFunction(
       () => { const el = document.getElementById('module-capacity'); return el && !el.classList.contains('hidden'); },
       { timeout: 5000 }
@@ -293,7 +293,7 @@ async function panelShot(page, obsId, filename) {
       no('T9d: form data changed', `got "${projAfterAlert}"`);
 
     // Switch back to EB for follow-up tests
-    await page.click('#tabEb');
+    await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#ebMenuItem');
     await page.waitForTimeout(400);
 
     // ─────────────────────────────────────────────────────────────────────
@@ -305,7 +305,7 @@ async function panelShot(page, obsId, filename) {
       await setTheme(page, theme);
       await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
       await waitForApp(page);
-      await page.click('#tabEb');
+      await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#ebMenuItem');
       await page.waitForTimeout(300);
 
       // Add obs and expand follow-up
@@ -405,7 +405,7 @@ async function panelShot(page, obsId, filename) {
     await setTheme(page, 'light');
     await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
     await waitForApp(page);
-    await page.click('#tabEb');
+    await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#ebMenuItem');
     await page.waitForTimeout(300);
 
     // Fill form + follow-up
@@ -443,7 +443,7 @@ async function panelShot(page, obsId, filename) {
     // ─────────────────────────────────────────────────────────────────────
     await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
     await waitForApp(page);
-    await page.click('#tabEb');  // ensure EB module active
+    await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#ebMenuItem');  // ensure EB module active
     await page.waitForTimeout(300);
     // Clear EB required fields
     await page.evaluate(() => {

@@ -510,7 +510,7 @@ async function seedRnrKeys(page) {
     ebKeyBeforeRnr ? ok('EB draft present before RnR reset') : no('EB draft absent before RnR reset');
 
     // Switch to RnR module
-    await page.click('#tabCapacity');
+    await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#capacityMenuItem');
     await page.waitForTimeout(400);
 
     // Seed RnR data
@@ -579,7 +579,7 @@ async function seedRnrKeys(page) {
     await waitForApp(page);
     await page.waitForTimeout(600);
     // Switch to EB so the input is accessible
-    await page.click('#tabEb');
+    await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#ebMenuItem');
     await page.waitForTimeout(300);
 
     const pnAfterRnrReset = await page.inputValue('#projectName');
@@ -598,7 +598,7 @@ async function seedRnrKeys(page) {
       await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
       await waitForApp(page);
       // Ensure EB module is active (page may reload in RnR mode)
-      await page.click('#tabEb');
+      await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#ebMenuItem');
       await page.waitForTimeout(300);
 
       // Add an observation with follow-up
@@ -682,7 +682,7 @@ async function seedRnrKeys(page) {
       // ── Screenshot: collapsed ──
       await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
       await waitForApp(page);
-      await page.click('#tabEb');
+      await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#ebMenuItem');
       await page.waitForTimeout(300);
       const { obsId: id2c } = await addObsRow(page, 2, 'EL-07', 'Electrical short — not yet expanded');
       await page.evaluate(id => {

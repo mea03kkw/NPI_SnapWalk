@@ -643,14 +643,14 @@ async function fillRequiredHeader(page) {
 
             const app = await newPage(browser, baseUrl, { viewport: { width: 390, height: 844 } });
             const page = app.page;
-            await page.click('#tabCapacity');
+            await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#capacityMenuItem');
             await page.waitForTimeout(500);
             (await page.evaluate(function() {
                 return getComputedStyle(document.querySelector('.bar-photo')).display;
             })) === 'none'
                 ? ok('Quick Photo hidden in Run@Rate')
                 : no('Quick Photo visible in Run@Rate');
-            await page.click('#tabEb');
+            await page.click('#appMenuBtn'); await page.waitForSelector('#appMenuOverlay:not(.hidden)'); await page.click('#ebMenuItem');
             await page.waitForTimeout(500);
             (await page.evaluate(function() {
                 return getComputedStyle(document.querySelector('.bar-photo')).display;

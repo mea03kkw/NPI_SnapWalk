@@ -1,0 +1,278 @@
+        /* ============================================================
+           INJECTION MOLDER AUDIT (mld- prefix)
+           Mobile-first, single page context. Always bilingual UI text.
+           ============================================================ */
+        .module-tabs { flex-wrap: nowrap; }
+        .module-tab { white-space: nowrap; overflow: hidden; }
+        @media (min-width: 600px) {
+            body .module-tabs { grid-template-columns: 1fr 1fr 1fr; max-width: 560px; }
+        }
+        .mld-list-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        #tabMolder { padding: 0 6px; }
+        .mld-btn {
+            min-height: 44px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: 1px solid var(--text-muted);
+            background: var(--surface-card);
+            color: var(--text-primary);
+            font: inherit;
+            cursor: pointer;
+        }
+        .mld-btn:hover { border-color: var(--text-primary); }
+        .mld-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+        .mld-btn:disabled { opacity: .45; cursor: not-allowed; }
+        .mld-btn-primary {
+            background: var(--action-primary);
+            color: var(--action-primary-text);
+            border-color: var(--action-primary);
+        }
+        .mld-btn-ghost { background: transparent; }
+        .mld-btn-danger {
+            color: var(--status-error);
+            border-color: var(--status-error);
+        }
+        .mld-card {
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            background: var(--surface-card);
+            padding: 12px;
+            margin: 8px 0;
+        }
+        .mld-card-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .mld-card-name { font-weight: 700; font-size: 16px; flex: 1 1 auto; min-width: 140px; }
+        .mld-card-meta { font-size: 12px; color: var(--text-muted); }
+        .mld-card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .mld-card-actions .mld-btn { min-height: 44px; padding: 8px 12px; font-size: 13px; }
+        .mld-notice {
+            display: none;
+            border: 1px solid var(--status-warn);
+            background: var(--status-warn-bg);
+            color: var(--status-warn-text);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-top: 10px;
+        }
+        .mld-notice.show { display: block; }
+
+        .mld-editor { display: flex; flex-direction: column; gap: 12px; }
+        .mld-back-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mld-saved-status { font-size: 12px; color: var(--text-muted); }
+        .mld-note { font-size: 12px; color: var(--text-muted); }
+
+        .mld-summary {
+            position: sticky;
+            top: 60px;
+            z-index: 50;
+            background: var(--surface-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin: 8px 0 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .mld-summary-top {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+            color: var(--text-primary);
+        }
+        .mld-overall { font-size: 22px; font-weight: 800; }
+        .mld-answered { font-size: 13px; color: var(--text-muted); }
+        .mld-toggle {
+            min-height: 44px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--text-muted);
+            background: var(--surface-input);
+            color: var(--text-primary);
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .mld-toggle:focus-visible { outline: 2px solid var(--focus-ring); }
+        .mld-result { font-weight: 700; }
+        .mld-result-note { font-size: 12px; color: var(--text-muted); }
+        .mld-summary-sub { font-size: 13px; display: none; gap: 14px; flex-wrap: wrap; color: var(--text-primary); }
+        .mld-summary.expanded .mld-summary-sub { display: flex; }
+        .mld-na-warn {
+            display: none;
+            font-size: 13px;
+            color: var(--status-error);
+            font-weight: 700;
+        }
+        .mld-na-warn.show { display: block; }
+        .mld-status-meets { color: var(--status-ok); }
+        .mld-status-below { color: var(--status-error); }
+        .mld-status-progress { color: var(--status-warn); }
+        .mld-status-na { color: var(--text-muted); }
+
+        .mld-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .mld-field label { font-size: 13px; font-weight: 600; }
+        .mld-field input,
+        .mld-field textarea,
+        .mld-field select {
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid var(--text-muted);
+            border-radius: 8px;
+            background: var(--surface-input);
+            color: var(--text-primary);
+            font: inherit;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .mld-field textarea { min-height: 56px; resize: vertical; }
+        .mld-field input:focus-visible,
+        .mld-field textarea:focus-visible,
+        .mld-field select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+        .mld-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media (min-width: 720px) {
+            .mld-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .mld-grid-wide { grid-column: 1 / -1; }
+
+        .mld-section {
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            background: var(--surface-card);
+            overflow: hidden;
+        }
+        .mld-section-head {
+            width: 100%;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: transparent;
+            border: none;
+            padding: 10px 12px;
+            font: inherit;
+            color: var(--text-primary);
+            cursor: pointer;
+            text-align: left;
+        }
+        .mld-section-head:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+        .mld-section-title { font-weight: 700; }
+        .mld-section-sub { font-size: 12px; color: var(--text-muted); margin-left: auto; }
+        .mld-section-body { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 12px; }
+        .mld-item {
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .mld-item-id { font-weight: 800; margin-right: 6px; }
+        .mld-checkpoint { font-weight: 600; color: var(--text-primary); }
+        .mld-evidence { font-size: 13px; color: var(--text-muted); }
+        .mld-responses {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+        .mld-responses button {
+            min-height: 44px;
+            padding: 6px 4px;
+            font: inherit;
+            font-size: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--text-muted);
+            background: var(--surface-input);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+        .mld-responses button:focus-visible { outline: 2px solid var(--focus-ring); }
+        .mld-responses button[aria-pressed="true"] {
+            background: var(--action-primary);
+            color: var(--action-primary-text);
+            border-color: var(--action-primary);
+        }
+        /* selected state per response (colour + check-mark cue) */
+        .mld-responses button { white-space: nowrap; overflow: hidden; }
+        .mld-responses button[aria-pressed="true"]::before {
+            content: "✓ ";
+            font-weight: 800;
+        }
+        .mld-responses button[aria-pressed="true"][data-code="yes"] {
+            background: #2E7D32; border-color: #2E7D32; color: #FFFFFF;
+        }
+        .mld-responses button[aria-pressed="true"][data-code="partially"] {
+            background: var(--amber-700); border-color: var(--amber-700); color: #FFFFFF;
+        }
+        .mld-responses button[aria-pressed="true"][data-code="no"] {
+            background: #B3261E; border-color: #B3261E; color: #FFFFFF;
+        }
+        .mld-responses button[aria-pressed="true"][data-code="na"] {
+            background: var(--slate-600); border-color: var(--slate-600); color: #FFFFFF;
+        }
+        .mld-photo-wrap { display: flex; flex-direction: column; gap: 6px; }
+        .mld-photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .mld-thumb-cell { position: relative; }
+        .mld-thumb { width: 100%; min-height: 44px; padding: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--text-muted); background: var(--surface-input); }
+        .mld-thumb img { width: 100%; height: 72px; object-fit: cover; display: block; }
+        .mld-thumb-del { position: absolute; top: -6px; right: -6px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--text-muted); background: var(--surface-card); color: var(--text-primary); font-size: 16px; line-height: 1; cursor: pointer; }
+        .mld-owner-due { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media (min-width: 360px) {
+            .mld-owner-due { grid-template-columns: 1fr 1fr; }
+        }
+        .mld-field textarea { overflow-y: auto; }
+        .mld-checkpoint .mld-en, .mld-evidence .mld-en { display: block; }
+        .mld-checkpoint .mld-zh, .mld-evidence .mld-zh { display: block; }
+        .mld-target-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 6px 0;
+        }
+        .mld-target-row { color: var(--text-primary); }
+        .mld-target-row input { width: 90px; min-height: 44px; border: 1px solid var(--text-muted); border-radius: 8px; background: var(--surface-input); color: var(--text-primary); padding: 10px 12px; }
+        .mld-export-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .mld-export-msg { font-size: 13px; color: var(--text-primary); }
+        .mld-section-details {
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .mld-summary.expanded .mld-section-details { display: flex; }
+        .mld-det-row { font-size: 13px; }
+        .mld-item, .mld-section-head { scroll-margin-top: 160px; }
+        @media (min-width: 481px) {
+            .mld-summary-top { flex-wrap: nowrap; }
+        }
+        .mld-summary-top { align-items: center; }
+        .mld-toggle { margin-left: auto; }
+        .mld-section-arrow { flex: 0 0 auto; font-size: 12px; }
+        #module-molder { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+        @media (max-width: 480px) {
+            .mld-summary { top: 44px; padding: 8px 10px; }
+            .mld-summary-top { gap: 6px; flex-wrap: wrap; }
+            .mld-overall { font-size: 20px; }
+            .mld-toggle { min-height: 36px; padding: 4px 10px; margin-left: auto; }
+        }
+        body .module-tabs { display: none !important; }
