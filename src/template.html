@@ -1426,9 +1426,9 @@
         .for-record { border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; width: 100%; box-sizing: border-box; min-width: 0; }
         .for-record .field input, .for-record .field textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
         .for-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; align-items: start; width: 100%; }
-        .for-thumb-wrap { position: relative; display: block; }
-        .for-thumb-wrap img { display: block; width: 100%; height: auto; border-radius: 6px; }
-        .for-thumb-del { position: absolute; top: -8px; right: -8px; width: 32px; height: 32px; min-width: 32px; min-height: 32px; border-radius: 50%; border: 1px solid var(--text-muted); background: var(--surface-card); color: var(--text-primary); font-size: 14px; line-height: 1; cursor: pointer; padding: 0; }
+        .for-thumb-wrap { position: relative; display: block; aspect-ratio: 1 / 1; }
+        .for-thumb-wrap img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+        .for-thumb-del { position: absolute; top: 2px; right: 2px; width: 32px; height: 32px; min-width: 32px; min-height: 32px; border-radius: 50%; border: 1px solid var(--text-muted); background: var(--surface-card); color: var(--text-primary); font-size: 14px; line-height: 1; cursor: pointer; padding: 0; }
         .for-photo-add { min-height: 64px; border: 1px dashed var(--border-subtle); border-radius: 8px; background: var(--surface-card); color: var(--brand-600); font-weight: 700; cursor: pointer; }
         .for-rec-actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .for-total { font-weight: 700; font-size: 13px; }
@@ -1461,15 +1461,16 @@
             .s1-factory  { grid-column: 1 / -1; }
             .s1-remark   { grid-column: 1 / -1; }
 
-            /* Section 3 mobile: mixed 2-col layout */
+            /* Section 3 mobile: stacked full-width inputs */
             .s3-grid {
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: 1fr;
                 gap: 12px 12px;
             }
-            .s3-qty      { grid-column: 1; }
+            .s3-qty      { grid-column: 1 / -1; }
             .s3-for      { grid-column: 1 / -1; }
             .s3-cycle    { grid-column: 1 / -1; }
             .s3-comments { grid-column: 1 / -1; }
+            .s3-qty input, .s3-for input, .s3-cycle input, .s3-comments textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
 
             /* FOR Breakdown spans the full width on narrow screens */
             .for-break-body { width: 100%; box-sizing: border-box; }
@@ -6468,6 +6469,10 @@
                             <div class="for-calc-hint" id="forCalcHint"></div>
                             <div class="for-warn" id="forCalcWarn"></div>
                         </div>
+                        <div class="field s3-cycle">
+                            <label for="bottleneckCycleTime" data-i18n="bottleneck_ct">Bottleneck Cycle Time (s)</label>
+                            <input type="text" id="bottleneckCycleTime" data-i18n-ph="ph_ct" placeholder="e.g. 32 s" title="Slowest workstation cycle time observed during the build.">
+                        </div>
                         <div class="for-break">
                             <button type="button" class="obs-detail-toggle" id="forBreakToggle" aria-expanded="false">▶ <span data-i18n="for_breakdown">FOR Breakdown</span> (0)</button>
                             <div class="for-break-body hidden" id="forBreakBody">
@@ -6476,10 +6481,6 @@
                                 <button type="button" class="btn btn-outline for-add" id="forAddBtn" data-i18n="add_for">+ Add FOR</button>
                                 <div class="for-total" id="forTotalLine">Total defects: 0</div>
                             </div>
-                        </div>
-                        <div class="field s3-cycle">
-                            <label for="bottleneckCycleTime" data-i18n="bottleneck_ct">Bottleneck Cycle Time (s)</label>
-                            <input type="text" id="bottleneckCycleTime" data-i18n-ph="ph_ct" placeholder="e.g. 32 s" title="Slowest workstation cycle time observed during the build.">
                         </div>
                         <div class="field s3-comments">
                             <label for="commentsRemarks" data-i18n="comments_remarks">Overall Comments & Remarks</label>

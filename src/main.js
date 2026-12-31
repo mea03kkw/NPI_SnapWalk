@@ -1599,7 +1599,20 @@
             var addHtml = showAdd
                 ? '<button type="button" class="for-photo-add" onclick="triggerForPhotoInput(\'' + rec.id + '\')">' + t('for_add_photo') + '</button>'
                 : '';
-            slot.innerHTML = html + addHtml + note;
+            /* Note lives after the grid, not inside it. */
+            slot.innerHTML = html + addHtml;
+            var field = slot.closest('.field');
+            if (field) {
+                var oldNote = slot.nextElementSibling;
+                if (oldNote && oldNote.classList && oldNote.classList.contains('for-limit-wrap')) oldNote.remove();
+                if (note) {
+                    var wrap = document.createElement('div');
+                    wrap.className = 'for-limit-wrap';
+                    wrap.innerHTML = note;
+                    /* insert note directly under the photo grid */
+                    field.insertBefore(wrap, slot.nextSibling);
+                }
+            }
         }
         function renderForRecords() {
             var wrap = document.getElementById('forRecords');
@@ -2948,26 +2961,32 @@
                                     h: Math.max(1, Math.round(fdim.h * fscale))
                                 });
                             }
-                            /* F:L area is ~568px; equal gaps: (area - total) / (n+1) */
+                            /* Left-packed from column F with a fixed 8px gap;
+                               anchored by walking F:L column widths (chars→px
+                               at 67 px/char) so photos never pass column L. */
                             var fgTotal = 0;
                             var fMaxH = 0;
                             for (var fti = 0; fti < F_THUMBS.length; fti++) { fgTotal += F_THUMBS[fti].w; if (F_THUMBS[fti].h > fMaxH) fMaxH = F_THUMBS[fti].h; }
-                            var fGap = Math.max(4, Math.floor((568 - fgTotal) / (F_THUMBS.length + 1)));
-                            if (fgTotal + fGap * (F_THUMBS.length + 1) > 568) { continue; }
-                            fH = Math.max(fH, 68, Math.ceil(fMaxH * 3 / 4) + 8);
+                            var COL_W_PX = [13, 15, 11, 30, 11, 19, 19].map(function(w) { return w * 67; });
+                            var fMaxPx = COL_W_PX.reduce(function(a, b) { return a + b; }, 0);
+                            var fH = Math.max(fH, 68, Math.ceil(fMaxH * 3 / 4) + 8);
                             rowH(SEP_R, fH);
                             var fcursor = 0;
                             for (var ftj = 0; ftj < F_THUMBS.length; ftj++) {
-                                fcursor += fGap;
-                                /* col 5 = column F in 0-based units. */
+                                var imgW = F_THUMBS[ftj].w;
+                                if (fcursor + imgW > fMaxPx) continue; /* never past L */
+                                var acc = 0, colIdx = 5, colOff = 0;
+                                for (var ci = 0; ci < COL_W_PX.length && fcursor >= acc + COL_W_PX[ci]; ci++) acc += COL_W_PX[ci];
+                                colIdx = 5 + Math.min(ci, COL_W_PX.length - 1);
+                                colOff = Math.max(0, (fcursor - acc) * 12700);
                                 worksheet.addImage(F_THUMBS[ftj].imageId, {
                                     tl: {
-                                        col: 5 + fcursor / 67,
+                                        col: colIdx + (fcursor - acc) / 67,
                                         row: SEP_R - 1 + Math.max(0, ((fH * 4 / 3) - F_THUMBS[ftj].h) / 2 / 19)
                                     },
-                                    ext: { width: F_THUMBS[ftj].w, height: F_THUMBS[ftj].h }
+                                    ext: { width: imgW, height: F_THUMBS[ftj].h }
                                 });
-                                fcursor += F_THUMBS[ftj].w;
+                                fcursor += imgW + 8;
                             }
                         } else {
                             rowH(SEP_R, fH);
@@ -2985,7 +3004,7 @@
                     } else {
                         merge('A' + SEP_R, 'D' + SEP_R);
                         var totLabel = worksheet.getCell('A' + SEP_R);
-                        totLabel.value = bilVal('Total', '总数');
+                        totLabel.value = 'Total / 总数';
                         totLabel.font = { name: FONT, size: 11, bold: true, color: { argb: C.ink } };
                         totLabel.alignment = { vertical: 'middle', horizontal: 'left' };
                         var totQty = worksheet.getCell('E' + SEP_R);

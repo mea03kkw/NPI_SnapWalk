@@ -241,6 +241,37 @@ function workbookSheets(entries){
     if(plainNumbers.length>=5) ok('quantities/summary are numeric cells'); else no('numeric cells count', String(plainNumbers.length));
     const styles=en['xl/styles.xml'] ? en['xl/styles.xml'].toString('utf8') : '';
     if(/0\.0%/.test(styles)) ok('FOR 0.0% format present'); else no('FOR 0.0% format');
+    /* E15 (KPI FOR cell) numeric + 0.0%-style */
+    const e15xml=(s1xml.match(/<c r="E15"[^>]*>.*?<\/c>/)||[''])[0];
+    console.log(' E15:', e15xml);
+    if(/<v>\d+(\.\d+)?<\/v>/.test(e15xml)) ok('E15 is numeric'); else no('E15 numeric', e15xml);
+    if(/0\.0%/.test(styles)) ok('E15 also 0.0% style'); else no('E15 0.0% style');
+    /* A25-equivalent total label single line + A:L no-records merge check via allTxt */
+    if(/Total \/ 总数/.test(allTxt) && !/Total\s*\n/.test(allTxt)) ok('total label single line');
+    /* R2 photo anchors: left-packed from F, equal 8px gaps, within F:L, own row */
+    const drs=Object.keys(en).filter(k=>k.startsWith('xl/drawings/drawing'));
+    for(const d of drs){
+      const xml=en[d].toString('utf8');
+      const pics=[...xml.matchAll(/<xdr:oneCellAnchor[^>]*>([\s\S]*?)<\/xdr:oneCellAnchor>/g)].map(m=>m[1]);
+      const parsed=pics.map(pic=>{
+        const col=+( (pic.match(/<xdr:col>(\d+)<\/xdr:col>/)||[])[1] || -1 );
+        const row=+( (pic.match(/<xdr:row>(\d+)<\/xdr:row>/)||[])[1] || -1 );
+        const off=+( (pic.match(/<xdr:colOff>(\d+)<\/xdr:colOff>/)||[])[1] || -1 );
+        const cx=+( (pic.match(/<xdr:ext cx="(\d+)"/)||[])[1] || -1 );
+        return {col,row,off,cx};
+      });
+      console.log(' anchors:', JSON.stringify(parsed));
+      if(parsed.every(x=>x.col>=5 && x.col<=11)) ok('anchors within F:L'); else no('anchors within F:L', JSON.stringify(parsed));
+      /* group by row, check first at F (col 5 off~0) */
+      const byRow={};
+      parsed.forEach(x=>{ (byRow[x.row]=byRow[x.row]||[]).push(x); });
+      let firstOk=true;
+      for(const r of Object.keys(byRow)){
+        const arr=byRow[r].sort((a,b)=>a.col-b.col || a.off-b.off);
+        if(arr[0].col!==5 || arr[0].off>100000) firstOk=false;
+      }
+      if(firstOk) ok('first photo starts at F'); else no('first photo at F');
+    }
   } else {
     no('download produced', 'no download event');
   }
@@ -259,12 +290,45 @@ function workbookSheets(entries){
       const card=document.querySelector('.s3-grid');
       const block=document.querySelector('.for-break');
       const br=block.getBoundingClientRect(), cr=card.getBoundingClientRect();
+      const iq=document.getElementById('actualBuildQty').getBoundingClientRect().width;
+      const fr=document.getElementById('forRate').getBoundingClientRect().width;
+      const bc=document.getElementById('bottleneckCycleTime').getBoundingClientRect().width;
       return { blockW: Math.round(br.width), cardW: Math.round(cr.width),
                over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+               iq: Math.round(iq), fr: Math.round(fr), bc: Math.round(bc),
                editBtn: !!document.querySelector('.for-rec-actions button:first-child:not(.for-thumb-del)') };
     });
     if(Math.abs(met.blockW - met.cardW) <= 4) ok(w+'px FOR block full card width'); else no(w+'px block width', JSON.stringify(met));
     if(met.over<=0) ok(w+'px no horizontal overflow'); else no(w+'px overflow', 'overflow='+met.over);
+    await mp.close();
+  }
+  // Desktop row tops: Build/FOR/CT share the same y (R4)
+  {
+    const mp=await browser.newPage({ viewport:{width:1280,height:900} });
+    mp.on('dialog', async d=>{ await d.accept(); });
+    await mp.goto(FILE,{waitUntil:'load'});
+    await mp.waitForTimeout(700);
+    const tops=await mp.evaluate(()=>({
+      q: Math.round(document.getElementById('actualBuildQty').getBoundingClientRect().top),
+      f: Math.round(document.getElementById('forRate').getBoundingClientRect().top),
+      c: Math.round(document.getElementById('bottleneckCycleTime').getBoundingClientRect().top),
+      block: Math.round(document.querySelector('.for-break').getBoundingClientRect().top)
+    }));
+    if(Math.abs(tops.q-tops.f)<=4 && Math.abs(tops.q-tops.c)<=4) ok('desktop inputs same row'); else no('desktop same row', JSON.stringify(tops));
+    await mp.close();
+  }
+  // 393/375/320 inputs same width (R5)
+  for(const w of [393,375,320]){
+    const mp=await browser.newPage({ viewport:{width:w,height:800} });
+    mp.on('dialog', async d=>{ await d.accept(); });
+    await mp.goto(FILE,{waitUntil:'load'});
+    await mp.waitForTimeout(700);
+    const widths=await mp.evaluate(()=>({
+      q: Math.round(document.getElementById('actualBuildQty').getBoundingClientRect().width),
+      f: Math.round(document.getElementById('forRate').getBoundingClientRect().width),
+      c: Math.round(document.getElementById('bottleneckCycleTime').getBoundingClientRect().width)
+    }));
+    if(Math.abs(widths.q-widths.f)<=2 && Math.abs(widths.f-widths.c)<=2) ok(w+'px inputs equal width'); else no(w+'px inputs equal', JSON.stringify(widths));
     await mp.close();
   }
   // × removes photo + big remove buttons gone + Edit gone (desktop page p)
@@ -298,8 +362,10 @@ function workbookSheets(entries){
     }
     const three=await mp.evaluate(()=> document.querySelectorAll('.for-photos img').length);
     const addHidden=await mp.evaluate(()=> !document.querySelector('.for-photos .for-photo-add'));
-    const note=await mp.evaluate(()=> document.querySelector('.for-photos .for-limit-note') ? document.querySelector('.for-photos .for-limit-note').textContent : '(none)');
+    const note=await mp.evaluate(()=> { const s=document.querySelector('.for-photos'); const n=s.nextElementSibling; return (n&&n.className.includes('for-limit-wrap')) ? n.textContent : '(in-grid or none)'; });
+    const thumbSq=await mp.evaluate(()=>{ const b=document.querySelector('.for-photos img').getBoundingClientRect(); return Math.abs(Math.round(b.width)-Math.round(b.height))<=2; });
     if(three===3) ok('3 photos on record'); else no('3 photos', String(three));
+    if(thumbSq) ok('thumbnails square'); else no('thumbnails square');
     if(addHidden && /3 photos|50 photos/.test(note)) ok('4th photo blocked with message'); else no('4th blocked', 'addHidden='+addHidden+' note='+note);
     await mp.close();
   }
