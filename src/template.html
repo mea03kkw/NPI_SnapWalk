@@ -1417,6 +1417,18 @@
         .s3-cycle    { grid-column: 3; }
         .s3-comments { grid-column: 1 / -1; }
 
+        /* FOR Breakdown (collapsible, under the FOR field) */
+        .for-calc-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+        .for-warn { font-size: 12px; color: #B42318; margin-top: 4px; }
+        .for-break-toggle { margin-top: 8px; background: none; border: none; color: var(--brand-600); font-weight: 700; cursor: pointer; padding: 4px 0; }
+        .for-break-body { margin-top: 8px; border-top: 1px solid var(--border-subtle); padding-top: 8px; display: flex; flex-direction: column; gap: 10px; }
+        .for-break-body.hidden { display: none; }
+        .for-record { border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+        .for-photos { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+        .for-thumb-wrap { display: inline-flex; flex-direction: column; align-items: center; }
+        .for-rec-actions { display: flex; gap: 8px; }
+        .for-total { font-weight: 700; font-size: 13px; }
+
         /* ============================================================
            RESPONSIVE
            ============================================================ */
@@ -6439,6 +6451,15 @@
                         <div class="field s3-for">
                             <label for="forRate" data-i18n="for_rate">FOR (Fall-Off Rate)</label>
                             <input type="text" id="forRate" data-i18n-ph="ph_for" placeholder="e.g. 4.0% or 2 units">
+                            <div class="for-calc-hint" id="forCalcHint"></div>
+                            <div class="for-warn" id="forCalcWarn"></div>
+                            <button type="button" class="for-break-toggle" id="forBreakToggle" aria-expanded="false">▶ <span data-i18n="for_breakdown">FOR Breakdown</span> (0)</button>
+                            <div class="for-break-body hidden" id="forBreakBody">
+                                <div class="field"><label for="forFailedUnits" data-i18n="failed_units">Unique failed units</label><input type="number" id="forFailedUnits" min="0" step="1"></div>
+                                <div id="forRecords"></div>
+                                <button type="button" class="btn btn-outline for-add" id="forAddBtn" data-i18n="add_for">+ Add FOR</button>
+                                <div class="for-total" id="forTotalLine">Total defects / 不良总数: 0</div>
+                            </div>
                         </div>
                         <div class="field s3-cycle">
                             <label for="bottleneckCycleTime" data-i18n="bottleneck_ct">Bottleneck Cycle Time (s)</label>

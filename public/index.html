@@ -1698,6 +1698,18 @@
         .s3-cycle    { grid-column: 3; }
         .s3-comments { grid-column: 1 / -1; }
 
+        /* FOR Breakdown (collapsible, under the FOR field) */
+        .for-calc-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+        .for-warn { font-size: 12px; color: #B42318; margin-top: 4px; }
+        .for-break-toggle { margin-top: 8px; background: none; border: none; color: var(--brand-600); font-weight: 700; cursor: pointer; padding: 4px 0; }
+        .for-break-body { margin-top: 8px; border-top: 1px solid var(--border-subtle); padding-top: 8px; display: flex; flex-direction: column; gap: 10px; }
+        .for-break-body.hidden { display: none; }
+        .for-record { border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+        .for-photos { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+        .for-thumb-wrap { display: inline-flex; flex-direction: column; align-items: center; }
+        .for-rec-actions { display: flex; gap: 8px; }
+        .for-total { font-weight: 700; font-size: 13px; }
+
         /* ============================================================
            RESPONSIVE
            ============================================================ */
@@ -6720,6 +6732,15 @@
                         <div class="field s3-for">
                             <label for="forRate" data-i18n="for_rate">FOR (Fall-Off Rate)</label>
                             <input type="text" id="forRate" data-i18n-ph="ph_for" placeholder="e.g. 4.0% or 2 units">
+                            <div class="for-calc-hint" id="forCalcHint"></div>
+                            <div class="for-warn" id="forCalcWarn"></div>
+                            <button type="button" class="for-break-toggle" id="forBreakToggle" aria-expanded="false">▶ <span data-i18n="for_breakdown">FOR Breakdown</span> (0)</button>
+                            <div class="for-break-body hidden" id="forBreakBody">
+                                <div class="field"><label for="forFailedUnits" data-i18n="failed_units">Unique failed units</label><input type="number" id="forFailedUnits" min="0" step="1"></div>
+                                <div id="forRecords"></div>
+                                <button type="button" class="btn btn-outline for-add" id="forAddBtn" data-i18n="add_for">+ Add FOR</button>
+                                <div class="for-total" id="forTotalLine">Total defects / 不良总数: 0</div>
+                            </div>
                         </div>
                         <div class="field s3-cycle">
                             <label for="bottleneckCycleTime" data-i18n="bottleneck_ct">Bottleneck Cycle Time (s)</label>
@@ -7234,11 +7255,11 @@
          ============================================================ -->
     <script>
 /* NPI SnapWalk — single source of truth for product identity.
-   Display version V2.3.17.01; APP_VERSION is the single source of truth.
+   Display version V2.3.18.01; APP_VERSION is the single source of truth.
    APP_PROJECT_CODE is internal only and must never be rendered in the UI. */
 const APP_NAME = 'NPI SnapWalk';
 const APP_TAGLINE = 'Your factory visit partner';
-const APP_VERSION = 'V2.3.17.01';
+const APP_VERSION = 'V2.3.18.01';
 const APP_PROJECT_CODE = '190E';
 const STORAGE_PREFIX = 'npisnapwalk';
 
@@ -7350,6 +7371,22 @@ const STORAGE_PREFIX = 'npisnapwalk';
             process_workstation: { en: 'Process ID / Workstation', zh: '工序编号 / 工位' },
             actual_build_qty:    { en: 'Actual Build Quantity', zh: '实际试产数量' },
             for_rate:            { en: 'FOR (Fall-Off Rate)', zh: '不良率' },
+            for_breakdown:       { en: 'FOR Breakdown', zh: '不良分类明细' },
+            failed_units:        { en: 'Unique failed units', zh: '不良台数' },
+            for_type:            { en: 'FOR Type', zh: '不良类型' },
+            for_desc:            { en: 'Description', zh: '不良描述' },
+            for_photos:          { en: 'Photo(s)', zh: '不良照片' },
+            for_qty:             { en: 'Defect Qty', zh: '不良数量' },
+            add_for:             { en: '+ Add FOR', zh: '+ 新增不良' },
+            total_defects:       { en: 'Total defects', zh: '不良总数' },
+            calc:                { en: 'Calc', zh: '计算' },
+            warn_failed_gt_build: { en: 'Unique failed units exceeds Build Qty.', zh: '不良台数超过试产数量。' },
+            warn_failed_gt_total: { en: 'Unique failed units exceeds Total defects.', zh: '不良台数超过不良总数。' },
+            for_effective:       { en: 'FOR (effective)', zh: 'FOR（采用值）' },
+            for_source:          { en: 'FOR source', zh: '来源' },
+            manual:              { en: 'Manual', zh: '手动' },
+            no_records:          { en: 'No records', zh: '无记录' },
+            edit:                { en: 'Edit', zh: '编辑' },
             bottleneck_ct:       { en: 'Bottleneck Cycle Time (s)', zh: '瓶颈周期（秒）' },
             comments_remarks:    { en: 'Overall Comments & Remarks', zh: '总体意见和备注' },
             add_observation:     { en: 'Add Observation', zh: '新增观察项' },
@@ -8676,6 +8713,7 @@ function normalizeLine(src, dst) {
             /* Photo slots with a photo: Remove button text. */
             document.querySelectorAll('#observationContainer .obs-remove-btn').forEach(function(b) { b.textContent = t('remove'); });
             if (document.getElementById('exportStatusText')) { try { updateExportStats(); } catch (e) {} }
+            try { renderForRecords(); } catch (e) {}
             renderModeLabel();
         }
         function refreshRnrEditorLanguage() {
@@ -8720,6 +8758,7 @@ function normalizeLine(src, dst) {
            STATE
            ============================================================ */
         let obsCounter = 0;
+        var forState = { expanded: false, failedUnits: '', records: [] };
         const photoStore = Object.create(null);
         const photoMetaStore = Object.create(null);
         const photoProcessing = Object.create(null);
@@ -9128,6 +9167,25 @@ function normalizeLine(src, dst) {
                 d.section2.observations.push(readObservationData(row));
             });
 
+            /* FOR Breakdown (Section 3). Read live DOM values; old sessions
+               without forBreakdown load with defaults (see restoreDraft). */
+            var forFailed = document.getElementById('forFailedUnits');
+            forState.failedUnits = forFailed ? forFailed.value : (forState.failedUnits || '');
+            d.forBreakdown = {
+                expanded: !!forState.expanded,
+                failedUnits: forState.failedUnits || '',
+                records: forState.records.map(function(rec) {
+                    return {
+                        id: rec.id, type: rec.type || '', desc: rec.desc || '', qty: rec.qty || '',
+                        photos: (rec.photos || []).map(function(ph) {
+                            var uid = typeof ph === 'string' ? ph : ph.uid;
+                            var meta = photoMetaStore[uid] || { size: 0, updatedAt: null };
+                            return { uid: uid, size: meta.size || 0, updatedAt: meta.updatedAt || null };
+                        })
+                    };
+                })
+            };
+
             return d;
         }
 
@@ -9248,6 +9306,15 @@ function normalizeLine(src, dst) {
 
             /* 11. Reset the observation counter. */
             obsCounter = 0;
+
+            /* 11b. Reset FOR Breakdown. */
+            forState = { expanded: false, failedUnits: '', records: [] };
+            var fu = document.getElementById('forFailedUnits');
+            if (fu) fu.value = '';
+            var fr = document.getElementById('forRecords');
+            if (fr) fr.innerHTML = '';
+            renderForRecords();
+            syncForCalc();
 
             /* 12. Generate a new report identity. */
             currentDraftId = generateUuid();
@@ -9393,6 +9460,34 @@ function normalizeLine(src, dst) {
                 if (bct !== undefined) document.getElementById('bottleneckCycleTime').value = bct;
                 if (draft.section3.commentsRemarks !== undefined) document.getElementById('commentsRemarks').value = draft.section3.commentsRemarks;
             }
+            /* FOR Breakdown: old sessions without it keep the defaults. */
+            var fb = draft.forBreakdown;
+            forState.expanded = !!(fb && fb.expanded);
+            forState.failedUnits = (fb && fb.failedUnits !== undefined) ? String(fb.failedUnits) : '';
+            forState.records = (fb && Array.isArray(fb.records)) ? fb.records.map(function(rec) {
+                var out = {
+                    id: (rec && rec.id && isSafeIdToken(rec.id)) ? rec.id : generateUuid(),
+                    type: rec && rec.type !== undefined ? String(rec.type) : '',
+                    desc: rec && rec.desc !== undefined ? String(rec.desc) : '',
+                    qty: rec && rec.qty !== undefined ? String(rec.qty) : '',
+                    photos: []
+                };
+                if (rec && Array.isArray(rec.photos)) {
+                    rec.photos.forEach(function(ph) {
+                        var uid = typeof ph === 'string' ? ph : (ph && ph.uid);
+                        if (uid && isSafeIdToken(uid)) {
+                            out.photos.push(uid);
+                            if (typeof ph === 'object' && ph) photoMetaStore[uid] = { size: ph.size || 0, updatedAt: ph.updatedAt || null };
+                            else if (!photoMetaStore[uid]) photoMetaStore[uid] = { size: 0, updatedAt: null };
+                        }
+                    });
+                }
+                return out;
+            }) : [];
+            var fuEl = document.getElementById('forFailedUnits');
+            if (fuEl) fuEl.value = forState.failedUnits;
+            renderForRecords();
+            syncForCalc();
 
             var container = document.getElementById('observationContainer');
             container.innerHTML = '';
@@ -9872,6 +9967,21 @@ function normalizeLine(src, dst) {
             }
             updateExportStats();
             bindAutoSaveListeners();
+            /* FOR Breakdown controls (Section 3). */
+            var forToggle = document.getElementById('forBreakToggle');
+            if (forToggle) forToggle.addEventListener('click', function() {
+                forState.expanded = !forState.expanded;
+                syncForCalc();
+                saveDraftImmediate();
+            });
+            var forAdd = document.getElementById('forAddBtn');
+            if (forAdd) forAdd.addEventListener('click', addForRecord);
+            var fuInput = document.getElementById('forFailedUnits');
+            if (fuInput) fuInput.addEventListener('input', function() {
+                forState.failedUnits = fuInput.value;
+                syncForCalc();
+                saveDraftImmediate();
+            });
             updateAddButtons();
             bindHamburgerMenu();
             initRunRateModule();
@@ -9923,6 +10033,7 @@ function normalizeLine(src, dst) {
                 } else if (tag === 'select' || (tag === 'input' && (e.target.type === 'date' || e.target.type === 'number'))) {
                     saveDraftImmediate();
                 }
+                if (e.target.id === 'actualBuildQty' || e.target.id === 'forRate' || e.target.id === 'forFailedUnits') syncForCalc();
             });
             form.addEventListener('change', function(e) {
                 if (e.target.type === 'date' || e.target.tagName.toLowerCase() === 'select') {
@@ -10035,6 +10146,192 @@ function normalizeLine(src, dst) {
             }
         }
 
+        /* ============================================================
+           FOR BREAKDOWN (Section 3). Lightweight: one state object,
+           records render from it, photos share the observation photoStore
+           pipeline (compressImage + IndexedDB under the same draftId +
+           the global 0/50 counter via getTotalPhotoCount).
+           ============================================================ */
+        function forParseFloat(s) {
+            if (s === undefined || s === null || String(s).trim() === '') return null;
+            var n = parseFloat(String(s).trim());
+            return isFinite(n) ? n : null;
+        }
+        function forCalcPercent() {
+            var build = forParseFloat(fieldValue('actualBuildQty'));
+            var failed = forParseFloat(forState.failedUnits);
+            if (build === null || failed === null || !(build > 0)) return null;
+            var pct = (failed / build) * 100;
+            if (!isFinite(pct)) return null;
+            return pct.toFixed(1) + '%';
+        }
+        function forTotalDefects() {
+            var sum = 0;
+            forState.records.forEach(function(rec) {
+                var q = parseInt(String(rec.qty || '').trim(), 10);
+                if (isFinite(q) && q >= 1) sum += q;
+            });
+            return sum;
+        }
+        function syncForCalc() {
+            var calc = forCalcPercent();
+            var hint = document.getElementById('forCalcHint');
+            if (hint) hint.textContent = calc ? ('Calc / 计算: ' + calc) : '';
+            var warn = document.getElementById('forCalcWarn');
+            if (warn) {
+                var msgs = [];
+                var failed = forParseFloat(forState.failedUnits);
+                var build = forParseFloat(fieldValue('actualBuildQty'));
+                if (failed !== null && build !== null && failed > build) msgs.push(t('warn_failed_gt_build'));
+                if (failed !== null && failed > forTotalDefects()) msgs.push(t('warn_failed_gt_total'));
+                warn.textContent = msgs.join(' ');
+            }
+            var total = document.getElementById('forTotalLine');
+            if (total) total.textContent = t('total_defects') + ' / 不良总数: ' + forTotalDefects();
+            var btn = document.getElementById('forBreakToggle');
+            if (btn) {
+                btn.setAttribute('aria-expanded', forState.expanded ? 'true' : 'false');
+                btn.textContent = (forState.expanded ? '▼ ' : '▶ ') + t('for_breakdown') + ' (' + forState.records.length + ')';
+            }
+            var body = document.getElementById('forBreakBody');
+            if (body) body.classList.toggle('hidden', !forState.expanded);
+        }
+        function forRecordById(id) {
+            for (var i = 0; i < forState.records.length; i++) {
+                if (forState.records[i].id === id) return forState.records[i];
+            }
+            return null;
+        }
+        function renderForPhotos(rec) {
+            var slot = document.getElementById('for-photos-' + rec.id);
+            if (!slot) return;
+            var html = '';
+            (rec.photos || []).forEach(function(uid) {
+                var r = photoStore[uid];
+                if (r && r.blob && r.previewUrl) {
+                    html += '<span class="for-thumb-wrap"><img class="obs-photo-thumb" src="' + r.previewUrl + '" alt="Photo">' +
+                        '<button type="button" class="obs-remove-btn" onclick="removeForPhoto(\'' + rec.id + '\',\'' + uid + '\')" style="margin-top:4px">' + t('remove') + '</button></span>';
+                }
+            });
+            html += '<button type="button" class="obs-photo-add" onclick="triggerForPhotoInput(\'' + rec.id + '\')">' + cameraSvg() + t('photo_btn') + '</button>';
+            slot.innerHTML = html;
+        }
+        function renderForRecords() {
+            var wrap = document.getElementById('forRecords');
+            if (!wrap) return;
+            wrap.innerHTML = '';
+            forState.records.forEach(function(rec) {
+                var div = document.createElement('div');
+                div.className = 'for-record';
+                div.dataset.recId = rec.id;
+                div.innerHTML =
+                    '<div class="field"><label>' + t('for_type') + '</label><input type="text" class="for-type" list="forTypeList" value="' + String(rec.type || '').replace(/"/g, '&quot;') + '"></div>' +
+                    '<div class="field"><label>' + t('for_desc') + '</label><textarea class="for-desc" rows="2">' + String(rec.desc || '').replace(/</g, '&lt;') + '</textarea></div>' +
+                    '<div class="field"><label>' + t('for_photos') + '</label><div class="for-photos" id="for-photos-' + rec.id + '"></div></div>' +
+                    '<div class="field"><label>' + t('for_qty') + '</label><input type="number" class="for-qty" min="1" step="1" value="' + String(rec.qty || '').replace(/"/g, '&quot;') + '"></div>' +
+                    '<div class="for-rec-actions"><button type="button" class="btn btn-outline" onclick="editForRecord(\'' + rec.id + '\')">' + t('edit') + '</button>' +
+                    '<button type="button" class="btn btn-outline" onclick="confirmDeleteFor(\'' + rec.id + '\')">' + t('delete_obs_title') + '</button></div>' +
+                    '<datalist id="forTypeList"><option value="Fall-off / 脱落"></option><option value="Cosmetic / 外观"></option><option value="Function / 功能"></option><option value="Assembly / 装配"></option><option value="Dimension / 尺寸"></option><option value="Other / 其他"></option></datalist>';
+                wrap.appendChild(div);
+                var typeEl = div.querySelector('.for-type');
+                var descEl = div.querySelector('.for-desc');
+                var qtyEl = div.querySelector('.for-qty');
+                typeEl.addEventListener('input', function() { rec.type = typeEl.value; saveDraftImmediate(); });
+                descEl.addEventListener('input', function() { rec.desc = descEl.value; saveDraftImmediate(); });
+                qtyEl.addEventListener('input', function() { rec.qty = qtyEl.value; syncForCalc(); saveDraftImmediate(); });
+                renderForPhotos(rec);
+            });
+            syncForCalc();
+        }
+        function addForRecord() {
+            var rec = { id: generateUuid(), type: '', desc: '', qty: '', photos: [] };
+            forState.records.push(rec);
+            renderForRecords();
+            saveDraftImmediate();
+            syncForCalc();
+        }
+        function editForRecord(recId) {
+            var input = document.querySelector('.for-record[data-rec-id="' + recId + '"] .for-type');
+            if (input) input.focus();
+        }
+        function removeForRecord(recId) {
+            var rec = forRecordById(recId);
+            if (!rec) return;
+            (rec.photos || []).forEach(function(uid) {
+                if (photoStore[uid]) { revokePreviewUrl(uid); delete photoStore[uid]; delete photoMetaStore[uid]; }
+                if (currentDraftId) deleteEbPhoto(currentDraftId, uid).catch(function() {});
+            });
+            forState.records = forState.records.filter(function(r) { return r.id !== recId; });
+            renderForRecords();
+            updateExportStats();
+            saveDraftImmediate();
+        }
+        function confirmDeleteFor(recId) {
+            if (confirm(t('delete_obs_confirm'))) removeForRecord(recId);
+        }
+        function triggerForPhotoInput(recId) {
+            var rec = forRecordById(recId);
+            if (!rec) return;
+            var input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.style.display = 'none';
+            input.onchange = function() { handleForPhotoCapture(input, recId); };
+            document.body.appendChild(input);
+            input.click();
+        }
+        async function handleForPhotoCapture(input, recId) {
+            var file = (input.files && input.files.length > 0) ? input.files[0] : null;
+            if (!file) { cleanupTemporaryInput(input); return; }
+            var rec = forRecordById(recId);
+            if (!rec) { cleanupTemporaryInput(input); return; }
+            try {
+                if (getTotalPhotoCount() >= MAX_TOTAL_PHOTOS) {
+                    alert('Photo limit reached: ' + MAX_TOTAL_PHOTOS + ' photos maximum per report.\nPlease remove an existing photo before adding a new one.');
+                    return;
+                }
+                var compressedBlob = await compressImage(file, 'for-breakdown');
+                var uid = generateUuid();
+                ensureDraftId();
+                var persisted = false;
+                if (currentDraftId) {
+                    try {
+                        await saveEbPhoto(currentDraftId, uid, compressedBlob);
+                        persisted = true;
+                        updatePhotoMeta(uid, compressedBlob);
+                        await saveDraftSync();
+                    } catch (e) {
+                        showAppWarning('Photo could not be saved on this device.');
+                    }
+                }
+                rec.photos.push(uid);
+                revokePreviewUrl(uid);
+                photoStore[uid] = {
+                    blob: compressedBlob,
+                    previewUrl: URL.createObjectURL(compressedBlob),
+                    persisted: persisted,
+                    size: compressedBlob.size,
+                    updatedAt: new Date().toISOString()
+                };
+                renderForPhotos(rec);
+                updateExportStats();
+                saveDraftImmediate();
+            } catch (err) {
+                alert('Failed to process photo. Please try again.');
+            } finally {
+                cleanupTemporaryInput(input);
+            }
+        }
+        function removeForPhoto(recId, uid) {
+            var rec = forRecordById(recId);
+            if (!rec) return;
+            rec.photos = (rec.photos || []).filter(function(u) { return u !== uid; });
+            if (photoStore[uid]) { revokePreviewUrl(uid); delete photoStore[uid]; delete photoMetaStore[uid]; }
+            if (currentDraftId) deleteEbPhoto(currentDraftId, uid).catch(function() {});
+            renderForPhotos(rec);
+            updateExportStats();
+            saveDraftImmediate();
+        }
         function autoGrow(el) {
             el.style.height = 'auto';
             el.style.height = el.scrollHeight + 'px';
@@ -10555,6 +10852,19 @@ function normalizeLine(src, dst) {
             }
         }
 
+        function attachForRestoredPhoto(uid, rec) {
+            if (photoStore[uid] && photoStore[uid].blob) return;
+            var previewUrl = URL.createObjectURL(rec.blob);
+            photoStore[uid] = {
+                blob: rec.blob,
+                previewUrl: previewUrl,
+                persisted: true,
+                size: rec.blob.size,
+                updatedAt: rec.updatedAt || new Date().toISOString()
+            };
+            photoMetaStore[uid] = { size: rec.blob.size, updatedAt: rec.updatedAt || null };
+            forState.records.forEach(function(r) { if ((r.photos || []).indexOf(uid) >= 0) renderForPhotos(r); });
+        }
         function attachRestoredPhoto(uid, domId, rec) {
             if (photoStore[uid] && photoStore[uid].blob) return;
             var previewUrl = URL.createObjectURL(rec.blob);
@@ -10585,6 +10895,13 @@ function normalizeLine(src, dst) {
                 expectedUids.push(uid);
                 if (photoMetaStore[uid]) expectedCount++;
             });
+            forState.records.forEach(function(rec) {
+                (rec.photos || []).forEach(function(uid) {
+                    if (!uid) return;
+                    expectedUids.push(uid);
+                    if (photoMetaStore[uid]) expectedCount++;
+                });
+            });
 
             getEbPhotosForDraft(draftId).then(function(result) {
                 var valid = result.valid;
@@ -10597,9 +10914,12 @@ function normalizeLine(src, dst) {
                     var rec = valid[uid];
                     if (rec) {
                         var domId = findObsDomIdByUid(uid);
-                        if (domId === null) continue;
-                        attachRestoredPhoto(uid, domId, rec);
-                        restored++;
+                        if (domId !== null) {
+                            attachRestoredPhoto(uid, domId, rec);
+                            restored++;
+                        } else {
+                            attachForRestoredPhoto(uid, rec);
+                        }
                     } else if (present[uid]) {
                         /* Corrupt record: the photo is expected but cannot
                            be delivered. Report it as missing. */
@@ -10654,6 +10974,20 @@ function normalizeLine(src, dst) {
                 }).catch(function(err) {
                     logAppError('photo-load-export', err && err.message, 'obs=' + uid);
                 }));
+            });
+            forState.records.forEach(function(rec) {
+                (rec.photos || []).forEach(function(uid) {
+                    if (!uid) return;
+                    if (photoStore[uid] && photoStore[uid].blob) return;
+                    if (!photoMetaStore[uid]) return;
+                    loads.push(getEbPhoto(draftId, uid).then(function(r) {
+                        if (r && r.blob instanceof Blob) {
+                            attachForRestoredPhoto(uid, r);
+                        }
+                    }).catch(function(err) {
+                        logAppError('photo-load-export', err && err.message, 'for=' + uid);
+                    }));
+                });
             });
             return Promise.all(loads);
         }
@@ -11110,6 +11444,16 @@ function normalizeLine(src, dst) {
                 rowH(r, 24);
                 r++;
 
+                // FOR Breakdown summary (effective FOR honours manual priority).
+                var forCalc = forCalcPercent();
+                var forManual = fieldValue('forRate');
+                var forEffective = (forManual && String(forManual).trim() !== '') ? String(forManual) : (forCalc || '—');
+                var forSource = (forManual && String(forManual).trim() !== '') ? bilVal('Manual', '手动') : bilVal('Calc', '计算');
+                r = wideRow(r, STRINGS.failed_units, forState.failedUnits || '—');
+                r = wideRow(r, STRINGS.total_defects, String(forTotalDefects()));
+                r = wideRow(r, STRINGS.for_effective, forEffective);
+                r = wideRow(r, STRINGS.for_source, forSource);
+
                 // Overall comments (full width, wrapped).
                 r = wideRow(r, STRINGS.comments_remarks, fieldValue('commentsRemarks'));
 
@@ -11141,6 +11485,105 @@ function normalizeLine(src, dst) {
                 worksheet.pageSetup.printArea = 'A1:' + LAST_COL + (r - 1);
                 worksheet.pageSetup.printTitlesRow = '1:2';
                 worksheet.pageMargins = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 };
+
+                /* ---- FOR Breakdown sheet (new; observation layout untouched) ---- */
+                {
+                    var ws2 = workbook.addWorksheet('FOR Breakdown - 不良分类明细', { views: [{ showGridLines: false }] });
+                    var fths = [STRINGS.no || { en: 'No.', zh: '编号' }, STRINGS.for_type, STRINGS.for_desc, STRINGS.for_qty, STRINGS.for_photos];
+                    var fr2 = 1;
+                    for (var fh = 0; fh < fths.length; fh++) {
+                        var fhc = ws2.getCell(String.fromCharCode(65 + fh) + fr2);
+                        fhc.value = bil(fths[fh]);
+                        fhc.font = { name: FONT, size: 9, bold: true, color: { argb: C.white } };
+                        fhc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C.med } };
+                        fhc.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+                    }
+                    ws2.getRow(fr2).height = 30;
+                    fr2++;
+                    var fnum = 0;
+                    var fTotal = 0;
+                    for (var fi = 0; fi < forState.records.length; fi++) {
+                        var frec = forState.records[fi];
+                        fnum++;
+                        var fqty = parseInt(String(frec.qty || '').trim(), 10);
+                        if (isFinite(fqty) && fqty >= 1) fTotal += fqty;
+                        var fvals = [String(fnum), frec.type || '', frec.desc || '', (isFinite(fqty) && fqty >= 1) ? String(fqty) : '—', ''];
+                        for (var fv = 0; fv < fvals.length; fv++) {
+                            var fcell = ws2.getCell(String.fromCharCode(65 + fv) + fr2);
+                            fcell.value = fvals[fv];
+                            fcell.font = { name: FONT, size: 10, color: { argb: C.ink } };
+                            fcell.alignment = { vertical: 'top', horizontal: fv === 0 || fv === 3 ? 'center' : 'left', wrapText: true };
+                        }
+                        var fblobs = [];
+                        (frec.photos || []).forEach(function(uid) {
+                            var r2 = photoStore[uid];
+                            if (r2 && r2.blob) fblobs.push(r2.blob);
+                        });
+                        var fH = Math.max(34, wrapH(frec.type || '', 22, 12), wrapH(frec.desc || '', 42, 12));
+                        if (fblobs.length > 0) {
+                            var F_THUMBS = [];
+                            for (var fpi = 0; fpi < fblobs.length; fpi++) {
+                                var fb64 = await blobToBase64(fblobs[fpi]);
+                                var fdim;
+                                try { fdim = await imageSizeOf(fb64); }
+                                catch (e) { fdim = { w: 4, h: 3 }; }
+                                var fscale = Math.min(122 / fdim.w, 82 / fdim.h, 1);
+                                F_THUMBS.push({
+                                    imageId: workbook.addImage({ base64: fb64, extension: 'jpeg' }),
+                                    w: Math.max(1, Math.round(fdim.w * fscale)),
+                                    h: Math.max(1, Math.round(fdim.h * fscale))
+                                });
+                            }
+                            var fgW = 0;
+                            for (var fti = 0; fti < F_THUMBS.length; fti++) fgW += (fti > 0 ? 4 : 0) + F_THUMBS[fti].w;
+                            fH = Math.max(fH, 68);
+                            var fcursor = (130 - fgW) / 2;
+                            for (var ftj = 0; ftj < F_THUMBS.length; ftj++) {
+                                ws2.addImage(F_THUMBS[ftj].imageId, {
+                                    tl: {
+                                        col: 4 + fcursor / 67,
+                                        row: fr2 - 1 + Math.max(0, ((fH * 4 / 3) - F_THUMBS[ftj].h) / 2 / 19)
+                                    },
+                                    ext: { width: F_THUMBS[ftj].w, height: F_THUMBS[ftj].h }
+                                });
+                                fcursor += F_THUMBS[ftj].w + 4;
+                            }
+                        } else {
+                            ws2.getCell('E' + fr2).value = '—';
+                        }
+                        ws2.getRow(fr2).height = fH;
+                        fr2++;
+                    }
+                    if (forState.records.length === 0) {
+                        ws2.mergeCells('A' + fr2 + ':E' + fr2);
+                        var noneCell = ws2.getCell('A' + fr2);
+                        noneCell.value = bilVal('No records', '无记录');
+                        noneCell.font = { name: FONT, size: 10, color: { argb: C.ink } };
+                        noneCell.alignment = { vertical: 'middle', horizontal: 'center' };
+                        ws2.getRow(fr2).height = 18;
+                        fr2++;
+                    } else {
+                        ws2.getCell('A' + fr2).value = 'Total / 总数';
+                        var totCell = ws2.getCell('D' + fr2);
+                        totCell.value = String(fTotal);
+                        totCell.font = { name: FONT, size: 11, bold: true, color: { argb: C.ink } };
+                        totCell.alignment = { vertical: 'middle', horizontal: 'center' };
+                        ws2.getRow(fr2).height = 18;
+                        fr2++;
+                    }
+                    var fw = [6, 22, 45, 13, 19];
+                    for (var fwi = 0; fwi < fw.length; fwi++) ws2.getColumn(fwi + 1).width = fw[fwi];
+                    ws2.showGridLines = false;
+                    ws2.properties.defaultRowHeight = 15;
+                    ws2.pageSetup.orientation = 'landscape';
+                    ws2.pageSetup.fitToPage = true;
+                    ws2.pageSetup.fitToWidth = 1;
+                    ws2.pageSetup.fitToHeight = 0;
+                    ws2.pageSetup.paperSize = 9;
+                    ws2.pageSetup.printArea = 'A1:E' + (fr2 - 1);
+                    ws2.pageSetup.printTitlesRow = '1:1';
+                    ws2.pageMargins = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 };
+                }
 
                 var projName = (fieldValue('projectName') || 'Project').replace(/[^a-z0-9]/gi, '_');
                 var buildId = (fieldValue('buildIdentity') || 'Build').replace(/[^a-z0-9]/gi, '_');
