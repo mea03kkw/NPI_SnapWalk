@@ -2820,9 +2820,20 @@
                 r++; // spacer
                 sectionBar(r, '3. Build Result Summary'); r++;
                 // Horizontal KPI strip (label row + value row).
+                /* Effective FOR as a fraction (50% shows as 50.0% in Excel).
+                   Manual value is a percentage; only an empty field shows "—". */
+                var effFOR = null;
+                var rawFOR = fieldValue('forRate');
+                if (rawFOR && String(rawFOR).trim() !== '') {
+                    var parsedFOR = parseFloat(String(rawFOR).replace('%', '').replace(/[^0-9.\-]/g, ''));
+                    if (isFinite(parsedFOR)) effFOR = parsedFOR / 100;
+                } else {
+                    var ec = forCalcPercent();
+                    if (ec) { var em = /^([\d.]+)%$/.exec(ec); if (em) effFOR = parseFloat(em[1]) / 100; }
+                }
                 var kpis = [
                     [STRINGS.actual_build_qty, fieldValue('actualBuildQty') || '—'],
-                    [{ en: 'FOR (Fall-Off Rate)', zh: 'FOR（不良率）' }, fieldValue('forRate') || '—'],
+                    [{ en: 'FOR (Fall-Off Rate)', zh: 'FOR（不良率）' }, effFOR === null ? '—' : effFOR],
                     [STRINGS.bottleneck_ct, fieldValue('bottleneckCycleTime') || '—']
                 ];
                 var KPI_BLOCKS = [['A', 'D'], ['E', 'H'], ['I', 'L']];
@@ -2840,11 +2851,13 @@
                     merge(KPI_BLOCKS[kv2][0] + r, KPI_BLOCKS[kv2][1] + r);
                     var kvc = cellAt(KPI_BLOCKS[kv2][0] + r);
                     kvc.value = kpis[kv2][1];
-                    /* Build qty and CT are numeric when parseable: no text flags. */
+                    /* Build qty and CT are numeric when parseable: no text flags.
+                       FOR (middle block) is the effective fraction with 0.0%. */
                     if (kv2 === 0 || kv2 === 2) {
                         var kn = parseFloat(String(kpis[kv2][1]).replace(/[^0-9.\-]/g, ''));
                         if (isFinite(kn) && String(kpis[kv2][1]).trim() !== '—') { kvc.value = kn; kvc.numFmt = '0'; }
                     }
+                    if (kv2 === 1 && typeof kpis[kv2][1] === 'number') { kvc.value = kpis[kv2][1]; kvc.numFmt = '0.0%'; }
                     kvc.font = { name: FONT, size: 13, bold: true, color: { argb: C.ink } };
                     kvc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C.derived } };
                     kvc.alignment = { vertical: 'middle', horizontal: 'center' };
@@ -2961,9 +2974,12 @@
                                     h: Math.max(1, Math.round(fdim.h * fscale))
                                 });
                             }
-                            /* Left-packed from column F with a fixed 8px gap;
-                               anchored by walking F:L column widths (chars→px
-                               at 67 px/char) so photos never pass column L. */
+                            /* Left-packed from column F with a fixed 8px gap in
+                               rendered px (step = thumbnail width + 8). Anchors are
+                               placed by walking the F:L column widths in px; each
+                               column width uses the same formula (chars * 67 px),
+                               and 1 px = 9525 EMU, so colOff stays inside its
+                               column and a photo never passes column L. */
                             var fgTotal = 0;
                             var fMaxH = 0;
                             for (var fti = 0; fti < F_THUMBS.length; fti++) { fgTotal += F_THUMBS[fti].w; if (F_THUMBS[fti].h > fMaxH) fMaxH = F_THUMBS[fti].h; }
@@ -2975,13 +2991,13 @@
                             for (var ftj = 0; ftj < F_THUMBS.length; ftj++) {
                                 var imgW = F_THUMBS[ftj].w;
                                 if (fcursor + imgW > fMaxPx) continue; /* never past L */
-                                var acc = 0, colIdx = 5, colOff = 0;
-                                for (var ci = 0; ci < COL_W_PX.length && fcursor >= acc + COL_W_PX[ci]; ci++) acc += COL_W_PX[ci];
-                                colIdx = 5 + Math.min(ci, COL_W_PX.length - 1);
-                                colOff = Math.max(0, (fcursor - acc) * 12700);
+                                var acc = 0, ci;
+                                for (ci = 0; ci < COL_W_PX.length && fcursor >= acc + COL_W_PX[ci]; ci++) acc += COL_W_PX[ci];
+                                var colIdx = 5 + Math.min(ci, COL_W_PX.length - 1);
+                                var colOffEMU = Math.max(0, Math.round((fcursor - acc) * 9525));
                                 worksheet.addImage(F_THUMBS[ftj].imageId, {
                                     tl: {
-                                        col: colIdx + (fcursor - acc) / 67,
+                                        col: colIdx + colOffEMU / 9525 / 67,
                                         row: SEP_R - 1 + Math.max(0, ((fH * 4 / 3) - F_THUMBS[ftj].h) / 2 / 19)
                                     },
                                     ext: { width: imgW, height: F_THUMBS[ftj].h }

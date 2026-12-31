@@ -244,8 +244,38 @@ function workbookSheets(entries){
     /* E15 (KPI FOR cell) numeric + 0.0%-style */
     const e15xml=(s1xml.match(/<c r="E15"[^>]*>.*?<\/c>/)||[''])[0];
     console.log(' E15:', e15xml);
-    if(/<v>\d+(\.\d+)?<\/v>/.test(e15xml)) ok('E15 is numeric'); else no('E15 numeric', e15xml);
+    if(/<v>\d+(\.\d+)?<\/v>/.test(e15xml) && !/t="s"/.test(e15xml)) ok('E15 is numeric'); else no('E15 numeric', e15xml);
     if(/0\.0%/.test(styles)) ok('E15 also 0.0% style'); else no('E15 0.0% style');
+    /* R2 photo anchors: rebuild absolute x px, gaps equal (±2px), within F:L */
+    const drs2=Object.keys(en).filter(k=>k.startsWith('xl/drawings/drawing'));
+    for(const d of drs2){
+      const xml=en[d].toString('utf8');
+      const pics=[...xml.matchAll(/<xdr:oneCellAnchor[^>]*>([\s\S]*?)<\/xdr:oneCellAnchor>/g)].map(m=>m[1]);
+      const parsed=pics.map(pic=>{
+        const col=+( (pic.match(/<xdr:col>(\d+)<\/xdr:col>/)||[])[1] || -1 );
+        const row=+( (pic.match(/<xdr:row>(\d+)<\/xdr:row>/)||[])[1] || -1 );
+        const off=+( (pic.match(/<xdr:colOff>(\d+)<\/xdr:colOff>/)||[])[1] || -1 );
+        const cx=+( (pic.match(/<xdr:ext cx="(\d+)"/)||[])[1] || -1 );
+        return {col,row,off,wpx: Math.round(cx/9525)};
+      });
+      const W=[13,15,11,30,11,19,19].map(w=>w*67);
+      for(const x of parsed){
+        let acc=0; for(let c=0;c<Math.max(0,x.col-5);c++) acc+=W[c]||0;
+        x.absPx=acc+(x.off/9525);
+      }
+      const byRow={};
+      parsed.forEach(x=>{ (byRow[x.row]=byRow[x.row]||[]).push(x); });
+      for(const r of Object.keys(byRow)){
+        const arr=byRow[r].sort((a,b)=>a.absPx-b.absPx);
+        let gapsEqual=true;
+        for(let i=1;i<arr.length;i++){
+          const gap=arr[i].absPx-(arr[i-1].absPx+arr[i-1].wpx);
+          if(Math.abs(gap-8)>2) gapsEqual=false;
+        }
+        if(gapsEqual) ok('gaps equal 8px on row '+r); else no('gaps equal row '+r, JSON.stringify(arr));
+        if(arr.every(x=>x.absPx>=0 && x.absPx+x.wpx<=W.reduce((a,b)=>a+b,0))) ok('photos within F:L row '+r); else no('within F:L row '+r);
+      }
+    }
     /* A25-equivalent total label single line + A:L no-records merge check via allTxt */
     if(/Total \/ 总数/.test(allTxt) && !/Total\s*\n/.test(allTxt)) ok('total label single line');
     /* R2 photo anchors: left-packed from F, equal 8px gaps, within F:L, own row */
@@ -413,7 +443,7 @@ function workbookSheets(entries){
       const sOf=e=>{ const ss=(e['xl/sharedStrings.xml']||Buffer.from('')).toString('utf8'); return [...ss.matchAll(/<si>([\s\S]*?)<\/si>/g)].map(x=>[...x[1].matchAll(/<t[^>]*>([^<]*)<\/t>/g)].map(y=>y[1]).join('')); };
       const oldS=sOf(oldE), newS=sOf(newE);
       /* Numeric cells (A6) are now numbers, not shared strings: allow pure-number diffs. */
-      const missing=oldS.filter(s=>!newS.includes(s) && !/^-?\d+(\.\d+)?$/.test(s.trim()));
+      const missing=oldS.filter(s=>!newS.includes(s) && !/^-?\d+(\.\d+)?$/.test(s.trim()) && !/^\d+(\.\d+)?%$/.test(s.trim()));
       if(missing.length===0) ok('baseline strings all present in new export'); else no('baseline strings present', missing.join(' | '));
       const extra=newS.filter(s=>!oldS.includes(s));
       const expectedExtra=['Unique failed units\n不良台数','Total defects\n不良总数','0','FOR (effective)\nFOR（采用值）','FOR source\n来源','Manual\n手动','No / 序号','FOR Type\n不良类型','Description\n不良描述','Defect Qty\n不良数量','Photo(s)\n不良照片','No records\n无记录','3A. FOR Breakdown / 不良分类明细','Total\n总数'];
