@@ -233,9 +233,12 @@
         .mld-photo-wrap { display: flex; flex-direction: column; gap: 6px; }
         .mld-photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
         .mld-thumb-cell { position: relative; }
-        .mld-thumb { width: 100%; min-height: 44px; padding: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--text-muted); background: var(--surface-input); }
-        .mld-thumb img { width: 100%; height: 72px; object-fit: cover; display: block; }
-        .mld-thumb-del { position: absolute; top: -6px; right: -6px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--text-muted); background: var(--surface-card); color: var(--text-primary); font-size: 16px; line-height: 1; cursor: pointer; }
+        .mld-thumb { width: 100%; aspect-ratio: 1 / 1; min-height: 44px; padding: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--text-muted); background: var(--surface-input); }
+        .mld-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .mld-thumb-del { position: absolute; top: 2px; right: 2px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--text-muted); background: var(--surface-card); color: var(--text-primary); font-size: 16px; line-height: 1; cursor: pointer; margin: 0; padding: 0; }
+        .mld-viewer { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; flex-direction: column; }
+        .mld-viewer img { max-width: 92vw; max-height: 82vh; object-fit: contain; }
+        .mld-viewer-close { min-height: 44px; padding: 10px 18px; margin-top: 12px; border-radius: 8px; border: 1px solid #FFFFFF; background: #000000; color: #FFFFFF; font: inherit; cursor: pointer; }
         .mld-owner-due { display: grid; grid-template-columns: 1fr; gap: 10px; }
         @media (min-width: 360px) {
             .mld-owner-due { grid-template-columns: 1fr 1fr; }
@@ -269,9 +272,9 @@
         .mld-toggle { margin-left: auto; }
         .mld-section-arrow { flex: 0 0 auto; font-size: 12px; }
         #module-molder { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-        @media (max-width: 480px) {
+        @media (max-width: 640px) {
             .mld-summary { top: 44px; padding: 8px 10px; }
-            .mld-summary-top { gap: 6px; flex-wrap: wrap; }
+            .mld-summary-top { gap: 6px; flex-wrap: wrap; align-items: center; }
             .mld-overall { font-size: 20px; }
             .mld-toggle { min-height: 36px; padding: 4px 10px; margin-left: auto; }
         }

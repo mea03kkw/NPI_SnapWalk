@@ -56,7 +56,7 @@ const STYLES = [
 
 /* ---- Injection Molder Audit template (embedded base64) ---- */
 const MOLDER_TEMPLATE_FILE = 'assets/templates/NPISnapWalk_Injection_Molder_Audit_Checklist_Generic_v1.0.xlsx';
-const MOLDER_TEMPLATE_SHA256 = 'D85D57E1A557239C9CD52F7215C8D38AD7100C326D5E0C9B60B1662759E95C22';
+const MOLDER_TEMPLATE_SHA256 = '0C9A7E4FF6F42B9A49D0431FECB94569F2A77A2F9C9BFC6D57556A2C28F08835';
 
 /* Sensitive literal list (company, project, names, internal IDs/URLs):
    lives in the git-ignored local file .local/molder-forbidden.json

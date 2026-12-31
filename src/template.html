@@ -589,6 +589,13 @@
         .topbar-mode-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; margin-left: 4px; line-height: 1.2; }
         .topbar-wordmark-block { display: flex; flex-direction: row; align-items: center; gap: 4px; min-width: 0; }
         @media (max-width: 480px) {
+            body:has(#module-molder:not(.hidden)) .bottom-bar-card { grid-template-columns: 1fr; }
+            body:has(#module-molder:not(.hidden)) .bar-export { width: 100%; margin: 0; }
+        }
+        @media (min-width: 481px) {
+            body:has(#module-molder:not(.hidden)) .bar-export { flex: 0 0 320px; width: 320px; margin: 0 auto; justify-self: center; }
+        }
+        @media (max-width: 480px) {
             .topbar-wordmark { display: block !important; height: 18px !important; width: auto !important; max-width: 140px !important; image-rendering: pixelated; }
             .topbar-factory-icon { width: 28px !important; height: 28px !important; flex: 0 0 auto; }
             .topbar-wordmark-block { flex-direction: column; align-items: flex-start; gap: 0; }
@@ -6602,12 +6609,12 @@
         <div class="panel-header">
             <div class="sign-board sign-medium">
                 <img class="sect-icon" src="assets/pixel-r9/icons/conclusion.png" alt="" aria-hidden="true">
-                <h2 class="panel-title">4. Conclusion</h2>
+                <h2 class="panel-title" data-i18n="rnr_conclusion_heading">4. Conclusion</h2>
             </div>
         </div>
         <div class="panel-body">
             <div class="rnr-sect-label" data-i18n="capacity_summary">Capacity Summary</div>
-            <div class="rnr-summary-note">Unit: pcs/week</div>
+            <div class="rnr-summary-note" data-i18n="rnr_unit_line">Unit: pcs/week</div>
             <div class="rnr-summary-cards" id="rnrCapacitySummary"></div>
             <div class="rnr-sect-label" data-i18n="summary_conclusion">Summary / Conclusion</div>
             <textarea id="rnrSummaryConclusion" rows="4" data-i18n-ph="ph_conclusion" placeholder="Overall assessment conclusion..." data-role="conclusion"></textarea>

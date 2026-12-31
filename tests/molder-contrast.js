@@ -94,6 +94,8 @@ async function checkTheme(page, theme){
   await p.waitForTimeout(500);
   await p.evaluate(()=>{ document.querySelectorAll('.mld-section-head').forEach(h=>{ if(h.getAttribute('aria-expanded')!=='true') h.click(); }); });
   await p.waitForTimeout(500);
+  await p.evaluate(()=>{ document.querySelectorAll('[data-mld-add-action]').forEach(b=>{ if(b.style.display!=='none') b.click(); }); });
+  await p.waitForTimeout(500);
   await checkTheme(p,'light');
   await checkTheme(p,'dark');
   await browser.close();

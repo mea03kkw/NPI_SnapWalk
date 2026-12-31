@@ -3466,7 +3466,7 @@ function rnrRenderCapacitySummary(input) {
     for (var i = 0; i < input.enabledLineCount; i++) {
         var lo = rnrState.lines[i];
         var ln = input.lines[i];
-        var nm = rnrLineName(input, i) || ('Line ' + (i + 1));
+        var nm = rnrLineName(input, i) || rnrLineLabel(i);
         var planWk = (lo && lo.planned && lo.planned.plannedCapacityPerWeek !== null)
             ? Math.round(lo.planned.plannedCapacityPerWeek) : null;
         var shipWk = (lo && lo.actual && lo.actual.actualShipPerWeek !== null)
@@ -3476,11 +3476,12 @@ function rnrRenderCapacitySummary(input) {
         html += '<div class="rnr-cap-line">' +
             '<div class="rnr-cap-line-name">L' + (i + 1) + ' ' + rnrEscapeHtml(nm) + '</div>' +
             '<div class="rnr-cap-grid">' +
-            '<div class="rnr-cap-col"><span class="rnr-cap-label">Demand</span><b class="rnr-cap-value">' + rnrFmt(demandWk, 0) + '</b></div>' +
-            '<div class="rnr-cap-col"><span class="rnr-cap-label">Plan</span><b class="rnr-cap-value">' + rnrFmt(planWk, 0) + '</b></div>' +
-            '<div class="rnr-cap-col"><span class="rnr-cap-label">Actual</span><b class="rnr-cap-value">' + rnrFmt(shipWk, 0) + '</b></div>' +
-            '<div class="rnr-cap-col"><span class="rnr-cap-label">Status</span><span class="rnr-summary-status ' + st.cls + '">' + pill + '</span></div>' +
+            '<div class="rnr-cap-col"><span class="rnr-cap-label">' + t('rnr_demand') + '</span><b class="rnr-cap-value">' + rnrFmt(demandWk, 0) + '</b></div>' +
+            '<div class="rnr-cap-col"><span class="rnr-cap-label">' + t('rnr_plan') + '</span><b class="rnr-cap-value">' + rnrFmt(planWk, 0) + '</b></div>' +
+            '<div class="rnr-cap-col"><span class="rnr-cap-label">' + t('rnr_actual') + '</span><b class="rnr-cap-value">' + rnrFmt(shipWk, 0) + '</b></div>' +
+            '<div class="rnr-cap-col"><span class="rnr-cap-label">' + t('rnr_status') + '</span><span class="rnr-summary-status ' + st.cls + '">' + pill + '</span></div>' +
             '</div>' +
+            '<div class="rnr-cap-unit">' + t('rnr_cap_unit') + '</div>' +
             '</div>';
     }
     wrap.innerHTML = html + '</div>';

@@ -65,7 +65,7 @@ async function buildAndExport(page, label, answers, setHeader) {
 
 function compareExport(file, answers) {
     const bytes = fs.readFileSync(file);
-    const scored = ctx.scoreMolderAudit(MOLDER_CHECKLIST, { answers, targets: {} }, 'en');
+    const scored = ctx.scoreMolderAudit(MOLDER_CHECKLIST, { answers, targets: {} });
     const got = cachedMap(ctx, bytes, ITEMS.map(it => it.row));
     const want = answersFromCells(scored);
     let mism = 0;

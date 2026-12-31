@@ -544,8 +544,7 @@ function molderRenderPhotos(rec, itemId, ans) {
                 img.src = url;
                 img.style.display = '';
                 thumb.addEventListener('click', function () {
-                    var w = window.open(url, '_blank');
-                    if (!w) window.location.href = url;
+                    molderOpenPhotoViewer(url, thumb);
                 });
             }).catch(function () {});
         }
@@ -566,6 +565,49 @@ function molderRenderPhotos(rec, itemId, ans) {
         var cell = molderEl('div', 'mld-thumb-cell');
         cell.appendChild(thumb); cell.appendChild(del);
         grid.appendChild(cell);
+    });
+}
+
+function molderOpenPhotoViewer(url, fromEl) {
+    var old = document.getElementById('mldViewer');
+    if (old) old.remove();
+    var overlay = document.createElement('div');
+    overlay.className = 'mld-viewer';
+    overlay.id = 'mldViewer';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    var img = document.createElement('img');
+    img.src = url;
+    img.alt = '';
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'mld-viewer-close';
+    closeBtn.textContent = molderLang() === 'zh' ? '关闭' : 'Close';
+    closeBtn.setAttribute('aria-label', closeBtn.textContent);
+    function close() {
+        overlay.remove();
+        document.removeEventListener('keydown', onKey);
+        if (fromEl && fromEl.focus) fromEl.focus();
+    }
+    function onKey(e) {
+        if (e.key === 'Escape') { e.preventDefault(); close(); }
+    }
+    closeBtn.addEventListener('click', close);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+    document.addEventListener('keydown', onKey);
+    overlay.appendChild(img);
+    overlay.appendChild(closeBtn);
+    document.body.appendChild(overlay);
+    closeBtn.focus();
+}
+
+function molderSyncScrollMargins() {
+    var header = document.querySelector('.topbar');
+    var strip = document.getElementById('mld-summary');
+    if (!header || !strip) return;
+    var total = header.getBoundingClientRect().height + strip.getBoundingClientRect().height + 8;
+    document.querySelectorAll('.mld-item, .mld-section-head').forEach(function (el) {
+        el.style.scrollMarginTop = total + 'px';
     });
 }
 
@@ -624,6 +666,7 @@ function molderUpdateSummary() {
                 ' · ' + agg.status;
         }
     });
+    molderSyncScrollMargins();
 }
 
 function molderTouch() {
@@ -663,8 +706,8 @@ function molderExportFlow() {
     if (msg) msg.textContent = '';
     if (!molderCurrent) { fail(molderT('molder_nothing_export')); return Promise.resolve(); }
     var rec = molderCurrent;
-    var lang = molderLang();
-    // Load all photo blobs for the new template Photos sheet.
+    // Load all photo blobs for inline placement on Checklist rows.
+    // The export is always bilingual; screen language is not passed.
     var photoJobs = [];
     Object.keys(rec.answers || {}).forEach(function (itemId) {
         var ans = rec.answers[itemId] || {};
@@ -672,8 +715,16 @@ function molderExportFlow() {
             if (typeof getEbPhoto === 'function') {
                 photoJobs.push(getEbPhoto(rec.id, ph.id).then(function (r) {
                     var blob = r && r.blob ? r.blob : (r || null);
-                    if (blob) return { itemId: itemId, photoId: ph.id, name: ph.name || ph.id, blob: blob };
-                    return null;
+                    if (!blob) return null;
+                    var job = { itemId: itemId, photoId: ph.id, name: ph.name || ph.id, blob: blob };
+                    /* Blob -> bytes (stored compressed JPEG as-is). */
+                    if (typeof Blob !== 'undefined' && blob instanceof Blob && typeof blob.arrayBuffer === 'function') {
+                        return blob.arrayBuffer().then(function (ab) {
+                            job.blob = new Uint8Array(ab);
+                            return job;
+                        }).catch(function () { return null; });
+                    }
+                    return job;
                 }).catch(function () { return null; }));
             }
         });
@@ -684,7 +735,7 @@ function molderExportFlow() {
     return photosReady.then(function (photoList) {
         var bytes;
         try {
-            bytes = buildMolderWorkbook(rec, MOLDER_CHECKLIST, MOLDER_TEMPLATE_B64, { language: lang, photos: photoList });
+            bytes = buildMolderWorkbook(rec, MOLDER_CHECKLIST, MOLDER_TEMPLATE_B64, { photos: photoList });
             if (!bytes || !bytes.length) throw new Error('empty output');
         } catch (e) {
             fail(molderFmt('molder_export_fail', { e: (e && e.message ? e.message : 'unknown error') }));

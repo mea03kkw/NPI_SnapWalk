@@ -14,7 +14,7 @@ const vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const TEMPLATE_PATH = path.join(ROOT, 'assets', 'templates',
     'NPISnapWalk_Injection_Molder_Audit_Checklist_Generic_v1.0.xlsx');
-const TEMPLATE_SHA256 = 'D85D57E1A557239C9CD52F7215C8D38AD7100C326D5E0C9B60B1662759E95C22';
+const TEMPLATE_SHA256 = '0C9A7E4FF6F42B9A49D0431FECB94569F2A77A2F9C9BFC6D57556A2C28F08835';
 
 function loadMolderContext() {
     const ctx = vm.createContext({
