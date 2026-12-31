@@ -152,7 +152,7 @@ function no(l,d){fail++;console.error('  FAIL',l,d||'');}
     await p2.click('#appMenuBtn');
     await p2.waitForSelector('#appMenuOverlay:not(.hidden)');
     await p2.waitForTimeout(300);
-    await p2.screenshot({ path: 'C:\\Work\\snapwalk-port\\evidence\\06-menu-360-EN.png' });
+    await p2.screenshot({ path: path.join(require('os').tmpdir(), 'kilo', 'snapwalk-study', 'preview', 'menu-nav-360-EN.png') });
     await p2.close();
     await browser.close();
     console.log('\nMolder menu nav: '+pass+' PASS, '+fail+' FAIL');

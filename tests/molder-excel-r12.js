@@ -12,7 +12,7 @@ const CODES=['yes','partially','no','na'];
 function mixedAnswers(){ const a={}; D.items.forEach((it,i)=>{ a[it.id]={response:CODES[i%4], observations:'Obs '+it.id, action:'Fix '+it.id, owner:'Joe', due:'2026-12-31'}; }); return a; }
 function allNA(){ const a={}; D.items.forEach(it=>{ a[it.id]={response:'na'}; }); return a; }
 function allYes(){ const a={}; D.items.forEach(it=>{ a[it.id]={response:'yes'}; }); return a; }
-const OUTDIR='C:\\Work\\snapwalk-port\\evidence\\r12';
+const OUTDIR=path.join(require('os').tmpdir(),'kilo','snapwalk-study','evidence','r12');
 fs.mkdirSync(OUTDIR,{recursive:true});
 function exportOne(label, answers){
   const buf=ctx.buildMolderWorkbook({answers, targets:{}, targetOverall:0.8, header:{molder:'M',site:'S',program:'P',auditType:'periodic',auditors:'A',auditDate:'2026-12-17'}}, D, null, {});

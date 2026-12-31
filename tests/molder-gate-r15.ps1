@@ -1,10 +1,11 @@
 $ErrorActionPreference = 'Stop'
 $tmp = $env:TEMP
+$evidenceDir = Join-Path $tmp 'kilo\snapwalk-study\evidence\r15'
 $files = @(
-  'C:\Work\snapwalk-port\evidence\r15\evidence-01-mixed.xlsx',
-  'C:\Work\snapwalk-port\evidence\r15\evidence-02-all-na.xlsx',
-  'C:\Work\snapwalk-port\evidence\r15\evidence-03-all-yes.xlsx',
-  'C:\Work\snapwalk-port\evidence\r15\evidence-04-photos.xlsx'
+  (Join-Path $evidenceDir 'evidence-01-mixed.xlsx'),
+  (Join-Path $evidenceDir 'evidence-02-all-na.xlsx'),
+  (Join-Path $evidenceDir 'evidence-03-all-yes.xlsx'),
+  (Join-Path $evidenceDir 'evidence-04-photos.xlsx')
 )
 $pass = 0; $fail = 0
 $excel = New-Object -ComObject Excel.Application
