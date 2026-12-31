@@ -3098,8 +3098,10 @@
         function showAbout() {
             var ebBody = document.getElementById('aboutBodyEb');
             var rnrBody = document.getElementById('aboutBodyRunRate');
+            var auditBody = document.getElementById('aboutBodyAudit');
             if (ebBody) ebBody.classList.toggle('hidden', appState.currentModule !== MODULES.EB_REPORT);
             if (rnrBody) rnrBody.classList.toggle('hidden', appState.currentModule !== MODULES.CAPACITY);
+            if (auditBody) auditBody.classList.toggle('hidden', appState.currentModule !== MODULES.MOLDER);
             document.getElementById('aboutDialog').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
         }

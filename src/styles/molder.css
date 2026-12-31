@@ -130,8 +130,9 @@
             display: flex;
             flex-direction: column;
             gap: 4px;
+            min-width: 0;
         }
-        .mld-field label { font-size: 13px; font-weight: 600; }
+        .mld-field label { font-size: 13px; font-weight: 600; overflow-wrap: break-word; }
         .mld-field input,
         .mld-field textarea,
         .mld-field select {
@@ -149,10 +150,14 @@
         .mld-field input:focus-visible,
         .mld-field textarea:focus-visible,
         .mld-field select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
-        .mld-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-        @media (min-width: 720px) {
-            .mld-grid { grid-template-columns: repeat(2, 1fr); }
-        }
+        /* R6 P1: audit details stay 50:50 (2 fields per row) at ALL
+           widths, so the phone scroll is short. Pairs come from DOM
+           order: molder|site, program|auditType, auditors|auditDate. */
+        .mld-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .mld-grid .mld-field { min-width: 0; }
+        .mld-grid .mld-field input,
+        .mld-grid .mld-field textarea,
+        .mld-grid .mld-field select { min-width: 0; width: 100%; box-sizing: border-box; }
         .mld-grid-wide { grid-column: 1 / -1; }
 
         .mld-section {

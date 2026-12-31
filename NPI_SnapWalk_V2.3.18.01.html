@@ -170,8 +170,9 @@
             display: flex;
             flex-direction: column;
             gap: 4px;
+            min-width: 0;
         }
-        .mld-field label { font-size: 13px; font-weight: 600; }
+        .mld-field label { font-size: 13px; font-weight: 600; overflow-wrap: break-word; }
         .mld-field input,
         .mld-field textarea,
         .mld-field select {
@@ -189,10 +190,14 @@
         .mld-field input:focus-visible,
         .mld-field textarea:focus-visible,
         .mld-field select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
-        .mld-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-        @media (min-width: 720px) {
-            .mld-grid { grid-template-columns: repeat(2, 1fr); }
-        }
+        /* R6 P1: audit details stay 50:50 (2 fields per row) at ALL
+           widths, so the phone scroll is short. Pairs come from DOM
+           order: molder|site, program|auditType, auditors|auditDate. */
+        .mld-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .mld-grid .mld-field { min-width: 0; }
+        .mld-grid .mld-field input,
+        .mld-grid .mld-field textarea,
+        .mld-grid .mld-field select { min-width: 0; width: 100%; box-sizing: border-box; }
         .mld-grid-wide { grid-column: 1 / -1; }
 
         .mld-section {
@@ -6543,6 +6548,66 @@
             white-space: normal; overflow: visible; text-overflow: clip;
             line-height: 1.25; min-height: 2.5em;
         }
+        /* ============================================================
+           R6 P2 — EXPORT SIZE CONSISTENCY
+           Reference: Run@Rate bottom-bar export (260x52 centred in a
+           260 card; 52 height, 3px 2px padding, 11px/600 button,
+           12px/700 label, 15px icon, 7px radius — already shared via
+           the .bar-action block). Widths differ only by bar context:
+           EB shares its bar 3 ways (equal thirds), Audit and Run@Rate
+           show a single centred 260 export. The >=481px 320px rule
+           used to force the EB export to 320 inside a wider grid
+           column (unequal thirds) and the Audit export to 320/100%
+           (off-reference) — both are now scoped out below.
+           ============================================================ */
+        body:has(#module-eb:not(.hidden)) .bottom-bar-card {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+            max-width: none;
+        }
+        body:has(#module-eb:not(.hidden)) .bottom-bar .bar-action {
+            flex: 1 1 0;
+            width: auto;
+            margin: 0;
+            min-width: 0;
+            justify-self: stretch;
+        }
+        body:has(#module-molder:not(.hidden)) .bottom-bar-card {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            max-width: 260px;
+            margin: 0 auto;
+            gap: 0;
+        }
+        body:has(#module-molder:not(.hidden)) .bottom-bar .bar-export {
+            flex: 0 0 auto;
+            width: min(260px, 100%);
+            max-width: 260px;
+            margin: 0;
+        }
+        /* R6 P5 — FOR Delete / Add buttons: dark outline was
+           #14532D on #10382D (faint). Give dark the same solid
+           enabled secondary style as the bottom-bar secondary
+           buttons (.bar-add: #147A48 / white). Light is unchanged
+           (outline blue passes 4.72:1). */
+        :root[data-theme="dark"] .for-add,
+        :root[data-theme="dark"] .for-rec-actions .btn {
+            background: #147A48;
+            border-color: #147A48;
+            color: #FFFFFF;
+        }
+        :root[data-theme="dark"] .for-add:hover,
+        :root[data-theme="dark"] .for-rec-actions .btn:hover {
+            background: #147A48;
+            border-color: #147A48;
+            color: #FFFFFF;
+        }
+        :root[data-theme="dark"] .for-add:focus-visible,
+        :root[data-theme="dark"] .for-rec-actions .btn:focus-visible {
+            outline-color: #FBBF24;
+        }
     </style>
 </head>
 <body class="preload">
@@ -7181,6 +7246,20 @@
 
                 </div>
 
+                <div id="aboutBodyAudit" class="hidden">
+                <h4 data-i18n="molder_how_heading">How to Use</h4>
+                <ol>
+                    <li data-i18n="molder_how_1">New audit: each saved audit is one molder visit, so open or create one audit per visit.</li>
+                    <li data-i18n="molder_how_2">Audit list: Open an audit, Duplicate it, Rename it, or Delete it.</li>
+                    <li data-i18n="molder_how_3">Audit details: fill in Molder, Site, Program / product, Audit type, Auditor(s) and Audit date.</li>
+                    <li data-i18n="molder_how_4">Answer section by section: Yes = 1, Partially = 0.5, No = 0. NA is excluded from scoring. Re-tapping the selected answer keeps it.</li>
+                    <li data-i18n="molder_how_5">Summary strip: overall score, status, answered x/y, open items (Partially + No), NA count, and Details for per-section scores.</li>
+                    <li data-i18n="molder_how_6">Section headers: answered x/y, score, editable Target, and status (In progress / Meets target / Below target / NA only). Overall meets target only if the overall score reaches its target and no section is below target.</li>
+                    <li data-i18n="molder_how_7">Export Excel saves a bilingual workbook: Summary with audit info, scores and chart, plus Checklist with answers, observations, actions, owners, due dates and photos.</li>
+                    <li data-i18n="molder_how_8">Data stays on this device/browser only. Export before clearing browser data or changing device.</li>
+                </ol>
+                </div>
+
                 <div class="about-version">
                     <div id="aboutTitleVersion"></div>
                 </div>
@@ -7405,18 +7484,18 @@ const STORAGE_PREFIX = 'npisnapwalk';
             no_records:          { en: 'No records', zh: '无记录' },
             edit:                { en: 'Edit', zh: '编辑' },
             for_delete:          { en: 'Delete FOR', zh: '删除不良' },
-            for_add_photo:       { en: '+ Photo', zh: '+ 拍照' },
+            for_add_photo:       { en: '+ Photo', zh: '+ 照片' },
             for_photo_limit:     { en: 'Up to 3 photos per record.', zh: '每条记录最多 3 张照片。' },
             photo_limit_reached: { en: '50 photos maximum.', zh: '最多 50 张照片。' },
             bottleneck_ct:       { en: 'Bottleneck Cycle Time (s)', zh: '瓶颈周期（秒）' },
             comments_remarks:    { en: 'Overall Comments & Remarks', zh: '总体意见和备注' },
             add_observation:     { en: 'Add Observation', zh: '新增观察项' },
-            quick_photo:         { en: 'Quick Photo', zh: '快速拍照' },
+            quick_photo:         { en: 'Quick Photo', zh: '快速照片' },
             export_excel:        { en: 'Export Excel', zh: '导出 Excel' },
             export_build_report: { en: 'Export Build Report to Excel (.xlsx)', zh: '导出试制报告 (.xlsx)' },
             exporting:           { en: 'Exporting...', zh: '导出中...' },
             generating:          { en: 'Generating...', zh: '生成中...' },
-            photo_btn:           { en: 'Photo', zh: '拍照' },
+            photo_btn:           { en: 'Photo', zh: '照片' },
             remove:              { en: 'Remove', zh: '移除' },
             follow_details:      { en: 'Follow-up / Details', zh: '跟进 / 详情' },
             add:                 { en: '+ Add', zh: '+ 新增' },
@@ -7488,6 +7567,15 @@ const STORAGE_PREFIX = 'npisnapwalk';
             molder_modified:     { en: 'modified', zh: '修改于' },
             molder_section_score: { en: 'Score', zh: '得分' },
             molder_section_target: { en: 'Target', zh: '目标' },
+            molder_how_heading:  { en: 'How to Use', zh: '使用方法' },
+            molder_how_1:        { en: 'New audit: each saved audit is one molder visit, so open or create one audit per visit.', zh: '新建审核：每次保存的审核对应一次注塑供应商访问，每次访问打开或新建一份审核。' },
+            molder_how_2:        { en: 'Audit list: Open an audit, Duplicate it, Rename it, or Delete it.', zh: '审核列表：打开已保存审核、复制、重命名或删除。' },
+            molder_how_3:        { en: 'Audit details: fill in Molder, Site, Program / product, Audit type, Auditor(s) and Audit date.', zh: '审核资料：填写注塑供应商、厂区、项目 / 产品、审核类型、审核员和审核日期。' },
+            molder_how_4:        { en: 'Answer section by section: Yes = 1, Partially = 0.5, No = 0. NA is excluded from scoring. Re-tapping the selected answer keeps it.', zh: '分章节答题：是 = 1、部分 = 0.5、否 = 0。不适用不计入评分。重复点击已选项不会取消。' },
+            molder_how_5:        { en: 'Summary strip: overall score, status, answered x/y, open items (Partially + No), NA count, and Details for per-section scores.', zh: '汇总栏：总分、状态、已回答 x/y、待办项（部分 + 否）、不适用项数，以及“详情”可查看各章节得分。' },
+            molder_how_6:        { en: 'Section headers: answered x/y, score, editable Target, and status (In progress / Meets target / Below target / NA only). Overall meets target only if the overall score reaches its target and no section is below target.', zh: '章节标题：已回答 x/y、得分、可编辑的目标、以及状态（进行中 / 达标 / 未达标 / 仅不适用）。总评分达到总目标且无任何章节未达标时才判定为达标。' },
+            molder_how_7:        { en: 'Export Excel saves a bilingual workbook: Summary with audit info, scores and chart, plus Checklist with answers, observations, actions, owners, due dates and photos.', zh: '导出 Excel 为双语工作簿：汇总表含审核资料、得分和图表，检查表含答案、观察记录、措施、责任人、期限和照片。' },
+            molder_how_8:        { en: 'Data stays on this device/browser only. Export before clearing browser data or changing device.', zh: '数据仅保存在本设备/本浏览器。清除浏览器数据或更换设备前请先导出。' },
             customer_demand:     { en: 'Customer Demand Inputs', zh: '客户需求输入' },
             planning_adjust:     { en: 'Planning Adjustment Inputs', zh: '计划调整输入' },
             system_results:      { en: 'System Generated Results', zh: '系统生成结果' },
@@ -11740,8 +11828,10 @@ function normalizeLine(src, dst) {
         function showAbout() {
             var ebBody = document.getElementById('aboutBodyEb');
             var rnrBody = document.getElementById('aboutBodyRunRate');
+            var auditBody = document.getElementById('aboutBodyAudit');
             if (ebBody) ebBody.classList.toggle('hidden', appState.currentModule !== MODULES.EB_REPORT);
             if (rnrBody) rnrBody.classList.toggle('hidden', appState.currentModule !== MODULES.CAPACITY);
+            if (auditBody) auditBody.classList.toggle('hidden', appState.currentModule !== MODULES.MOLDER);
             document.getElementById('aboutDialog').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
         }

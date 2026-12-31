@@ -6262,6 +6262,66 @@
             white-space: normal; overflow: visible; text-overflow: clip;
             line-height: 1.25; min-height: 2.5em;
         }
+        /* ============================================================
+           R6 P2 — EXPORT SIZE CONSISTENCY
+           Reference: Run@Rate bottom-bar export (260x52 centred in a
+           260 card; 52 height, 3px 2px padding, 11px/600 button,
+           12px/700 label, 15px icon, 7px radius — already shared via
+           the .bar-action block). Widths differ only by bar context:
+           EB shares its bar 3 ways (equal thirds), Audit and Run@Rate
+           show a single centred 260 export. The >=481px 320px rule
+           used to force the EB export to 320 inside a wider grid
+           column (unequal thirds) and the Audit export to 320/100%
+           (off-reference) — both are now scoped out below.
+           ============================================================ */
+        body:has(#module-eb:not(.hidden)) .bottom-bar-card {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+            max-width: none;
+        }
+        body:has(#module-eb:not(.hidden)) .bottom-bar .bar-action {
+            flex: 1 1 0;
+            width: auto;
+            margin: 0;
+            min-width: 0;
+            justify-self: stretch;
+        }
+        body:has(#module-molder:not(.hidden)) .bottom-bar-card {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            max-width: 260px;
+            margin: 0 auto;
+            gap: 0;
+        }
+        body:has(#module-molder:not(.hidden)) .bottom-bar .bar-export {
+            flex: 0 0 auto;
+            width: min(260px, 100%);
+            max-width: 260px;
+            margin: 0;
+        }
+        /* R6 P5 — FOR Delete / Add buttons: dark outline was
+           #14532D on #10382D (faint). Give dark the same solid
+           enabled secondary style as the bottom-bar secondary
+           buttons (.bar-add: #147A48 / white). Light is unchanged
+           (outline blue passes 4.72:1). */
+        :root[data-theme="dark"] .for-add,
+        :root[data-theme="dark"] .for-rec-actions .btn {
+            background: #147A48;
+            border-color: #147A48;
+            color: #FFFFFF;
+        }
+        :root[data-theme="dark"] .for-add:hover,
+        :root[data-theme="dark"] .for-rec-actions .btn:hover {
+            background: #147A48;
+            border-color: #147A48;
+            color: #FFFFFF;
+        }
+        :root[data-theme="dark"] .for-add:focus-visible,
+        :root[data-theme="dark"] .for-rec-actions .btn:focus-visible {
+            outline-color: #FBBF24;
+        }
     </style>
 </head>
 <body class="preload">
@@ -6898,6 +6958,20 @@
                     </li>
                 </ol>
 
+                </div>
+
+                <div id="aboutBodyAudit" class="hidden">
+                <h4 data-i18n="molder_how_heading">How to Use</h4>
+                <ol>
+                    <li data-i18n="molder_how_1">New audit: each saved audit is one molder visit, so open or create one audit per visit.</li>
+                    <li data-i18n="molder_how_2">Audit list: Open an audit, Duplicate it, Rename it, or Delete it.</li>
+                    <li data-i18n="molder_how_3">Audit details: fill in Molder, Site, Program / product, Audit type, Auditor(s) and Audit date.</li>
+                    <li data-i18n="molder_how_4">Answer section by section: Yes = 1, Partially = 0.5, No = 0. NA is excluded from scoring. Re-tapping the selected answer keeps it.</li>
+                    <li data-i18n="molder_how_5">Summary strip: overall score, status, answered x/y, open items (Partially + No), NA count, and Details for per-section scores.</li>
+                    <li data-i18n="molder_how_6">Section headers: answered x/y, score, editable Target, and status (In progress / Meets target / Below target / NA only). Overall meets target only if the overall score reaches its target and no section is below target.</li>
+                    <li data-i18n="molder_how_7">Export Excel saves a bilingual workbook: Summary with audit info, scores and chart, plus Checklist with answers, observations, actions, owners, due dates and photos.</li>
+                    <li data-i18n="molder_how_8">Data stays on this device/browser only. Export before clearing browser data or changing device.</li>
+                </ol>
                 </div>
 
                 <div class="about-version">

@@ -60,7 +60,9 @@ function no(l,d){fail++;console.error('  FAIL',l,d||'');}
   await p360.click('#mldNewBtn'); await p360.waitForSelector('#mldAuditPanel:not(.hidden)'); await p360.waitForTimeout(500);
   const bar360=await p360.evaluate(()=>{ const b=document.getElementById('barExportBtn').getBoundingClientRect(); const card=document.querySelector('.bottom-bar-card').getBoundingClientRect(); return {w:Math.round(b.width), cardW:Math.round(card.width), barW:Math.round(document.querySelector('.bottom-bar').getBoundingClientRect().width)}; });
   console.log('bar360', JSON.stringify(bar360));
-  if(bar360.w >= bar360.cardW-2) ok('bar export full width 360'); else no('bar export full width 360', JSON.stringify(bar360));
+  /* R6 P2: Audit export matches the Run@Rate reference (260 centred),
+     no longer full-width. */
+  if(bar360.w===260) ok('bar export 260 at 360 (Run@Rate size)'); else no('bar export 260 at 360', JSON.stringify(bar360));
   await p360.close();
   const p1280=await browser.newPage({ viewport:{width:1280,height:900} });
   p1280.on('dialog', async d=>{await d.accept();});
@@ -70,7 +72,8 @@ function no(l,d){fail++;console.error('  FAIL',l,d||'');}
   await p1280.click('#mldNewBtn'); await p1280.waitForSelector('#mldAuditPanel:not(.hidden)'); await p1280.waitForTimeout(500);
   const bar1280=await p1280.evaluate(()=>{ const b=document.getElementById('barExportBtn').getBoundingClientRect(); const card=document.querySelector('.bottom-bar-card').getBoundingClientRect(); return {w:Math.round(b.width), cardW:Math.round(card.width), left:Math.round(b.left), cardLeft:Math.round(card.left)}; });
   console.log('bar1280', JSON.stringify(bar1280));
-  if(bar1280.w===320) ok('bar export fixed 320 at 1280'); else no('bar export fixed 320 at 1280', JSON.stringify(bar1280));
+  /* R6 P2: Audit export matches the Run@Rate reference (260x52). */
+  if(bar1280.w===260) ok('bar export 260 at 1280 (Run@Rate size)'); else no('bar export 260 at 1280', JSON.stringify(bar1280));
   await p1280.close();
   // Run@Rate zh: conclusion heading, capacity labels, default line, unit line
   const pr=await browser.newPage({ viewport:{width:412,height:850} });

@@ -98,6 +98,44 @@ async function checkTheme(page, theme){
   await p.waitForTimeout(500);
   await checkTheme(p,'light');
   await checkTheme(p,'dark');
+  /* R6 P5: FOR Delete / Add buttons (EB module) >= 4.5:1, light + dark. */
+  await p.click('#appMenuBtn');
+  await p.waitForSelector('#appMenuOverlay:not(.hidden)');
+  await p.click('#ebMenuItem');
+  await p.waitForSelector('#module-eb:not(.hidden)');
+  await p.click('#forBreakToggle');
+  await p.waitForTimeout(300);
+  await p.click('#forAddBtn');
+  await p.waitForTimeout(400);
+  for (const th of ['light','dark']){
+    await p.evaluate((t)=>{ document.documentElement.setAttribute('data-theme', t); }, th);
+    await p.waitForTimeout(400);
+    const items = await p.evaluate(()=>{
+      function bg(el){
+        let cur=el;
+        while(cur){
+          const v=getComputedStyle(cur).backgroundColor;
+          if(v && v!=='rgba(0, 0, 0, 0)' && v!=='transparent') return v;
+          cur=cur.parentElement;
+        }
+        return getComputedStyle(document.body).backgroundColor;
+      }
+      const out=[];
+      [['#forAddBtn','for-add'],['.for-rec-actions .btn','for-delete']].forEach(function(pr){
+        const el=document.querySelector(pr[0]);
+        if(!el || getComputedStyle(el).display==='none') return;
+        const cs=getComputedStyle(el);
+        out.push({ sel: pr[1], label: el.textContent.trim(), fg: cs.color, bg: bg(el) });
+      });
+      return out;
+    });
+    for(const it of items){
+      const r=ratio(it.fg,it.bg);
+      const name=th+' '+it.sel+' "'+it.label+'"';
+      if(r < 4.5) no(name+' text '+r.toFixed(2), it.fg+' vs '+it.bg);
+      else ok(name+' text '+r.toFixed(2));
+    }
+  }
   await browser.close();
   console.log('\nMolder contrast: '+pass+' PASS, '+fail+' FAIL');
   process.exit(fail>0?1:0);
