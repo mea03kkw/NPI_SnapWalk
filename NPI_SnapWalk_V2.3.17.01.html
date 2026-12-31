@@ -275,7 +275,7 @@
         .mld-thumb-cell { position: relative; }
         .mld-thumb { width: 100%; aspect-ratio: 1 / 1; min-height: 44px; padding: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--text-muted); background: var(--surface-input); }
         .mld-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .mld-thumb-del { position: absolute; top: 2px; right: 2px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--text-muted); background: var(--surface-card); color: var(--text-primary); font-size: 16px; line-height: 1; cursor: pointer; margin: 0; padding: 0; }
+        .mld-thumb-del { position: absolute; top: 2px; right: 2px; width: 32px !important; height: 32px !important; min-width: 32px !important; min-height: 32px !important; border-radius: 50%; border: 1px solid var(--text-muted); background: var(--surface-card); color: var(--text-primary); font-size: 12px; line-height: 1; cursor: pointer; margin: 0; padding: 0; }
         .mld-viewer { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; flex-direction: column; }
         .mld-viewer img { max-width: 92vw; max-height: 82vh; object-fit: contain; }
         .mld-viewer-close { min-height: 44px; padding: 10px 18px; margin-top: 12px; border-radius: 8px; border: 1px solid #FFFFFF; background: #000000; color: #FFFFFF; font: inherit; cursor: pointer; }
@@ -871,16 +871,16 @@
         .topbar-wordmark-block { display: flex; flex-direction: row; align-items: center; gap: 4px; min-width: 0; }
         @media (max-width: 480px) {
             body:has(#module-molder:not(.hidden)) .bottom-bar-card { grid-template-columns: 1fr; }
-            body:has(#module-molder:not(.hidden)) .bar-export { width: 100%; margin: 0; }
+            .bottom-bar .bar-export { width: 100%; margin: 0; }
         }
         @media (min-width: 481px) {
-            body:has(#module-molder:not(.hidden)) .bar-export { flex: 0 0 320px; width: 320px; margin: 0 auto; justify-self: center; }
+            .bottom-bar .bar-export { flex: 0 0 320px; width: 320px; margin: 0 auto; justify-self: center; }
         }
         @media (max-width: 480px) {
-            .topbar-wordmark { display: block !important; height: 18px !important; width: auto !important; max-width: 140px !important; image-rendering: pixelated; }
+            .topbar-wordmark { display: block !important; height: 26px !important; width: auto !important; max-width: 170px !important; image-rendering: pixelated; }
             .topbar-factory-icon { width: 28px !important; height: 28px !important; flex: 0 0 auto; }
             .topbar-wordmark-block { flex-direction: column; align-items: flex-start; gap: 0; }
-            .topbar-mode-label { font-size: 12px; margin-left: 0; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+            .topbar-mode-label { font-size: 12px; margin-left: 0; max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
         }
         @media (max-width: 340px) {
             .topbar-factory-icon { display: none !important; }
@@ -6634,9 +6634,9 @@
                 <div class="panel-header">
                     <div class="sign-board sign-long">
                         <img class="sect-icon" src="assets/pixel-r9/icons/main_build.png" alt="" aria-hidden="true">
-                        <h2 class="panel-title">1. Main Build Information</h2>
+                        <h2 class="panel-title" data-i18n="main_build_title">1. Main Build Information</h2>
                     </div>
-                    <p class="panel-helper">Basic visit and build context for the exported report.</p>
+                    <p class="panel-helper" data-i18n="build_context_helper">Basic visit and build context for the exported report.</p>
                 </div>
                 <div class="panel-body">
                     <div class="s1-grid">
@@ -6677,9 +6677,9 @@
                 <div class="panel-header">
                     <div class="sign-board sign-long">
                         <img class="sect-icon" src="assets/pixel-r9/icons/observations.png" alt="" aria-hidden="true">
-                        <h2 class="panel-title">2. Observations / Issue Tracking</h2>
+                        <h2 class="panel-title" data-i18n="eb_obs_title">2. Observations / Issue Tracking</h2>
                     </div>
-                    <p class="panel-helper">One item per observation, one photo per item.</p>
+                    <p class="panel-helper" data-i18n="obs_helper">One item per observation, one photo per item.</p>
                 </div>
                 <div class="panel-body" style="padding-top: 8px;">
                     <div class="obs-table-wrap">
@@ -6707,9 +6707,9 @@
                 <div class="panel-header">
                     <div class="sign-board sign-long">
                         <img class="sect-icon" src="assets/pixel-r9/icons/result_summary.png" alt="" aria-hidden="true">
-                        <h2 class="panel-title">3. Build Result Summary</h2>
+                        <h2 class="panel-title" data-i18n="eb_result_title">3. Build Result Summary</h2>
                     </div>
-                    <p class="panel-helper">Overall build result and key summary metrics.</p>
+                    <p class="panel-helper" data-i18n="result_helper">Overall build result and key summary metrics.</p>
                 </div>
                 <div class="panel-body">
                     <div class="s3-grid">
@@ -6791,9 +6791,9 @@
         <div class="panel-header">
             <div class="sign-board sign-long">
                 <img class="sect-icon" src="assets/pixel-r9/icons/main_build.png" alt="" aria-hidden="true">
-                <h2 class="panel-title">1. Main Build Information</h2>
+                <h2 class="panel-title" data-i18n="main_build_title">1. Main Build Information</h2>
             </div>
-            <p class="panel-helper">Basic visit and build context for the exported report.</p>
+            <p class="panel-helper" data-i18n="build_context_helper">Basic visit and build context for the exported report.</p>
         </div>
         <div class="panel-body">
             <div class="rnr-s1-grid">
@@ -6830,7 +6830,7 @@
         <div class="panel-header">
             <div class="sign-board sign-long">
                 <img class="sect-icon" src="assets/pixel-r9/icons/demand_dpv.png" alt="" aria-hidden="true">
-                <h2 class="panel-title">2. Demand &amp; Daily Production Volume (DPV)</h2>
+                <h2 class="panel-title" data-i18n="rnr_demand_title">2. Demand &amp; Daily Production Volume (DPV)</h2>
             </div>
         </div>
         <div class="panel-body">
@@ -6860,9 +6860,9 @@
         <div class="panel-header">
             <div class="sign-board sign-short">
                 <img class="sect-icon" src="assets/pixel-r9/icons/process_capacity.png" alt="" aria-hidden="true">
-                <h2 class="panel-title">3. Lines</h2>
+                <h2 class="panel-title" data-i18n="rnr_lines_title">3. Lines</h2>
             </div>
-            <p class="panel-helper">Select which line to edit. Only enabled lines are active and exported. Stages 3.1–3.3 repeat inside each line.</p>
+            <p class="panel-helper" data-i18n="lines_helper">Select which line to edit. Only enabled lines are active and exported. Stages 3.1–3.3 repeat inside each line.</p>
         </div>
         <div class="panel-body">
             <div class="rnr-count-row">
@@ -6934,7 +6934,7 @@
             </div>
             <div class="panel-body">
                 <div class="mld-list-actions">
-                    <button type="button" class="btn mld-btn" id="mldNewBtn" data-i18n="molder_new_audit">New audit</button>
+                    <button type="button" class="btn mld-btn mld-btn-primary" id="mldNewBtn" data-i18n="molder_new_audit">New audit</button>
                     <span class="mld-note" id="mldListNote"></span>
                 </div>
                 <div id="mldList" role="list" aria-label="Saved audits"></div>
@@ -7349,8 +7349,8 @@ const STORAGE_PREFIX = 'npisnapwalk';
             observation:         { en: 'Observation', zh: '观察记录' },
             process_workstation: { en: 'Process ID / Workstation', zh: '工序编号 / 工位' },
             actual_build_qty:    { en: 'Actual Build Quantity', zh: '实际试产数量' },
-            for_rate:            { en: 'FOR (Fall-Off Rate)', zh: 'FOR（不良率）' },
-            bottleneck_ct:       { en: 'Bottleneck Cycle Time (s)', zh: '瓶颈 CT（秒）' },
+            for_rate:            { en: 'FOR (Fall-Off Rate)', zh: '不良率' },
+            bottleneck_ct:       { en: 'Bottleneck Cycle Time (s)', zh: '瓶颈周期（秒）' },
             comments_remarks:    { en: 'Overall Comments & Remarks', zh: '总体意见和备注' },
             add_observation:     { en: 'Add Observation', zh: '新增观察项' },
             quick_photo:         { en: 'Quick Photo', zh: '快速拍照' },
@@ -7432,14 +7432,14 @@ const STORAGE_PREFIX = 'npisnapwalk';
             molder_section_target: { en: 'Target', zh: '目标' },
             customer_demand:     { en: 'Customer Demand Inputs', zh: '客户需求输入' },
             planning_adjust:     { en: 'Planning Adjustment Inputs', zh: '计划调整输入' },
-            system_results:      { en: 'System Generated Results', zh: 'System Generated Results' },
+            system_results:      { en: 'System Generated Results', zh: '系统生成结果' },
             annual_vol:          { en: 'Annual Vol', zh: '年需求量' },
             cust_wks_yr:         { en: 'Cust Wks/Yr', zh: '客户周数/年' },
             cust_days_wk:        { en: 'Cust Days/Wk', zh: '客户天数/周' },
             vol_flex:            { en: 'Vol Flex %', zh: '需求波动 %' },
             seasonal_pct:        { en: 'Seasonal %', zh: '季节性 %' },
-            base_dem_wk:         { en: 'Base Dem/Wk', zh: 'Base Dem/Wk' },
-            adj_dem_wk:          { en: 'Adj Dem/Wk', zh: 'Adj Dem/Wk' },
+            base_dem_wk:         { en: 'Base Dem/Wk', zh: '基础需求/周' },
+            adj_dem_wk:          { en: 'Adj Dem/Wk', zh: '调整后需求/周' },
             dpv:                 { en: 'DPV', zh: 'DPV' },
             lines_enabled:       { en: 'Lines Enabled', zh: '启用产线数' },
             line_identity:       { en: 'Line Identity', zh: '产线标识' },
@@ -7460,7 +7460,7 @@ const STORAGE_PREFIX = 'npisnapwalk';
             insp:                { en: 'Insp', zh: '检验/班' },
             breakdown:           { en: 'Breakdown', zh: '故障停机时间/班' },
             scrap_pct:           { en: 'Scrap %', zh: '报废率 %' },
-            machine_ct:          { en: 'Machine CT', zh: '设备 CT' },
+            machine_ct:          { en: 'Machine CT', zh: '设备周期' },
             actual_run_title:    { en: '3.2 Actual Run', zh: '3.2 实际运行' },
             actual_run_inputs:   { en: 'Actual Run Inputs', zh: '实际运行输入' },
             run_min:             { en: 'Run Min', zh: '运行时间（分钟）' },
@@ -7489,6 +7489,40 @@ const STORAGE_PREFIX = 'npisnapwalk';
             no:                  { en: 'No', zh: '否' },
             select_dash:         { en: '-- Select --', zh: '-- 请选择 --' },
             reset_line:          { en: 'Reset this line', zh: '清空本产线' },
+            ok:                  { en: 'OK', zh: '正常' },
+            export_warning:      { en: 'Warning', zh: '警告' },
+            export_warn_hint:    { en: 'File is getting large. Consider removing some photos.', zh: '文件较大，请考虑删除部分照片。' },
+            export_size_warn:    { en: 'Consider removing photos', zh: '请考虑删除照片' },
+            export_strong:       { en: 'Strong Warning', zh: '严重警告' },
+            export_strong_hint:  { en: 'File is large. Export will require confirmation.', zh: '文件较大，导出需要确认。' },
+            export_size_large:   { en: 'Large file — confirmation required', zh: '文件较大 — 需要确认' },
+            export_blocked:      { en: 'Blocked', zh: '已阻止' },
+            export_blocked_hint: { en: 'File exceeds safe size. Please reduce photos.', zh: '文件超过安全大小，请减少照片。' },
+            export_size_blocked: { en: 'Too large — reduce photos', zh: '过大 — 请减少照片' },
+            perf_over_warn:      { en: 'Actual Performance >100%', zh: '实际性能 >100%' },
+            good_qty:            { en: 'Good Qty', zh: '合格品数' },
+            quality:             { en: 'Quality', zh: '质量' },
+            capacity_check:      { en: 'CAPACITY CHECK', zh: '产能检查' },
+            customer_takt:       { en: 'Customer Takt', zh: '客户节拍' },
+            required_ct:         { en: 'Required CT', zh: '所需周期' },
+            machine_ct2:         { en: 'Machine CT', zh: '设备周期' },
+            plan_per_wk:         { en: 'Plan/Wk', zh: '计划/周' },
+            plan_ratio:          { en: 'Plan Ratio', zh: '计划比率' },
+            oee_calculation:     { en: 'OEE CALCULATION', zh: 'OEE 计算' },
+            planned_prod_time:   { en: 'Planned Production Time', zh: '计划生产时间' },
+            operating_time:      { en: 'Operating Time', zh: '运行时间' },
+            net_operating_time:  { en: 'Net Operating Time', zh: '净运行时间' },
+            no_ploss_note:       { en: 'No planned performance-loss input — Net Operating Time = Operating Time.', zh: '无计划性能损失输入 — 净运行时间 = 运行时间。' },
+            fully_productive:    { en: 'Fully Productive Time', zh: '完全生产时间' },
+            projected_oee:       { en: 'PROJECTED OEE', zh: '预计 OEE' },
+            oee_enter_note:      { en: 'Enter the operating pattern and planned losses to calculate projected OEE.', zh: '输入运行模式和计划损失以计算预计 OEE。' },
+            metric:              { en: 'Metric', zh: '指标' },
+            machine:             { en: 'Machine', zh: '设备' },
+            actual:              { en: 'Actual', zh: '实际' },
+            gap:                 { en: 'Gap', zh: '差距' },
+            dem_wk:              { en: 'Dem/Wk', zh: '需求/周' },
+            ct:                  { en: 'CT', zh: '周期' },
+            ratio:               { en: 'Ratio', zh: '比率' },
             reset_eb_menu:       { en: 'Reset entire EB Report', zh: '清空 EB 报告' },
             reset_rnr_menu:      { en: 'Reset entire Run@Rate form', zh: '清空 Run@Rate 表单' },
             light:               { en: 'Light', zh: '浅色' },
@@ -7519,19 +7553,28 @@ const STORAGE_PREFIX = 'npisnapwalk';
             delete_obs_confirm:  { en: 'Delete this observation? This cannot be undone.', zh: '删除该观察记录？此操作无法撤销。' },
             delete_draft_confirm: { en: 'Delete the saved draft? All text data saved in browser storage will be permanently removed.', zh: '删除已保存的草稿？保存在浏览器中的所有文字数据将被永久移除。' },
             reset_line_confirm:  { en: 'Reset Line N? Project information and other lines will be kept.', zh: '清空产线 N？项目信息和其他产线将保留。' },
-            ph_project:          { en: 'e.g. Product Project Name', zh: '例：Product Project Name' },
-            ph_build:            { en: 'e.g. EB1 / PP / Trial Run', zh: '例：EB1 / PP / Trial Run' },
+            ph_project:          { en: 'e.g. Product Project Name', zh: '例：产品项目名称' },
+            ph_build:            { en: 'e.g. EB1 / PP / Trial Run', zh: '例：EB1 / PP / 试运行' },
             ph_plan_qty:         { en: 'e.g. 50', zh: '例：50' },
-            ph_auditor:          { en: 'e.g. Auditor Name', zh: '例：Auditor Name' },
-            ph_factory:          { en: 'e.g. Factory Name / Line', zh: '例：Factory Name / Line' },
+            ph_auditor:          { en: 'e.g. Auditor Name', zh: '例：审核人姓名' },
+            ph_factory:          { en: 'e.g. Factory Name / Line', zh: '例：工厂名称 / 产线' },
             ph_remark:           { en: 'Build scope, condition, risks, and notes...', zh: '试产范围、条件、风险和备注...' },
-            ph_process:          { en: 'e.g. OP-15 / Station 3', zh: '例：OP-15 / Station 3' },
+            main_build_title:    { en: '1. Main Build Information', zh: '1. 主要试产信息' },
+            build_context_helper: { en: 'Basic visit and build context for the exported report.', zh: '导出报告用的基本访问和试产信息。' },
+            eb_obs_title:        { en: '2. Observations / Issue Tracking', zh: '2. 观察记录 / 问题跟踪' },
+            obs_helper:          { en: 'One item per observation, one photo per item.', zh: '每个观察项一条，每项一张照片。' },
+            eb_result_title:     { en: '3. Build Result Summary', zh: '3. 试产结果汇总' },
+            result_helper:       { en: 'Overall build result and key summary metrics.', zh: '总体试产结果和主要汇总指标。' },
+            rnr_demand_title:    { en: '2. Demand & Daily Production Volume (DPV)', zh: '2. 需求与每日生产量 (DPV)' },
+            rnr_lines_title:     { en: '3. Lines', zh: '3. 产线' },
+            lines_helper:        { en: 'Select which line to edit. Only enabled lines are active and exported. Stages 3.1–3.3 repeat inside each line.', zh: '选择要编辑的产线。只有启用的产线才生效并导出。阶段 3.1–3.3 在每条产线内重复。' },
+            ph_process:          { en: 'e.g. OP-15 / Station 3', zh: '例：OP-15 / 3 号工位' },
             ph_desc:             { en: 'Describe the issue, observation, or evidence...', zh: '描述问题、观察或证据...' },
             ph_follow:           { en: 'Action items...', zh: '行动项...' },
             ph_doc:              { en: 'Link or reference', zh: '链接或参考文件' },
             ph_actual:           { en: 'e.g. 48', zh: '例：48' },
-            ph_for:              { en: 'e.g. 4.0% or 2 units', zh: '例：4.0% or 2 units' },
-            ph_ct:               { en: 'e.g. 32 s', zh: '例：32 s' },
+            ph_for:              { en: 'e.g. 4.0% or 2 units', zh: '例：4.0% 或 2 件' },
+            ph_ct:               { en: 'e.g. 32 s', zh: '例：32 秒' },
             ph_comments:         { en: 'Build completed with minor issues listed above. Action items in follow-up.', zh: '试产已完成，问题见上。后续行动见跟进。' },
             ph_reject_reason:    { en: 'Describe rejection causes...', zh: '描述不良原因...' },
             ph_run_note:         { en: 'Trial observations...', zh: '试运行观察...' },
@@ -8632,6 +8675,7 @@ function normalizeLine(src, dst) {
             });
             /* Photo slots with a photo: Remove button text. */
             document.querySelectorAll('#observationContainer .obs-remove-btn').forEach(function(b) { b.textContent = t('remove'); });
+            if (document.getElementById('exportStatusText')) { try { updateExportStats(); } catch (e) {} }
             renderModeLabel();
         }
         function refreshRnrEditorLanguage() {
@@ -10697,32 +10741,32 @@ function normalizeLine(src, dst) {
 
             if (estimatedMB < 8) {
                 sizeHint.textContent = '';
-                statusText.textContent = 'OK';
+                statusText.textContent = t('ok');
                 statusHint.textContent = '';
                 exportBtn.disabled = false;
             } else if (estimatedMB < 10) {
-                sizeHint.textContent = 'Consider removing photos';
+                sizeHint.textContent = t('export_size_warn');
                 fileValue.classList.add('is-warn');
                 statusIcon.className = 'export-stat-icon warn';
-                statusText.textContent = 'Warning';
+                statusText.textContent = t('export_warning');
                 statusText.classList.add('is-warn');
-                statusHint.textContent = 'File is getting large. Consider removing some photos.';
+                statusHint.textContent = t('export_warn_hint');
                 exportBtn.disabled = false;
             } else if (estimatedMB <= 20) {
-                sizeHint.textContent = 'Large file — confirmation required';
+                sizeHint.textContent = t('export_size_large');
                 fileValue.classList.add('is-danger');
                 statusIcon.className = 'export-stat-icon warn';
-                statusText.textContent = 'Strong Warning';
+                statusText.textContent = t('export_strong');
                 statusText.classList.add('is-warn');
-                statusHint.textContent = 'File is large. Export will require confirmation.';
+                statusHint.textContent = t('export_strong_hint');
                 exportBtn.disabled = false;
             } else {
-                sizeHint.textContent = 'Too large — reduce photos';
+                sizeHint.textContent = t('export_size_blocked');
                 fileValue.classList.add('is-danger');
                 statusIcon.className = 'export-stat-icon danger';
-                statusText.textContent = 'Blocked';
+                statusText.textContent = t('export_blocked');
                 statusText.classList.add('is-danger');
-                statusHint.textContent = 'File exceeds safe size. Please reduce photos.';
+                statusHint.textContent = t('export_blocked_hint');
                 exportBtn.disabled = true;
             }
         }
@@ -11373,6 +11417,9 @@ function normalizeLine(src, dst) {
             var target = id ? document.getElementById(id) : null;
             var auditPanel = document.getElementById('mldAuditPanel');
             var molderList = appState.currentModule === MODULES.MOLDER && auditPanel && auditPanel.classList.contains('hidden');
+            /* Molder list has nothing to export: hide the whole bar. */
+            var barEl = barBtn.closest ? barBtn.closest('.bottom-bar') : null;
+            if (barEl) barEl.style.display = molderList ? 'none' : '';
             if (appState.currentModule === MODULES.MOLDER && molderList) {
                 barBtn.disabled = true;
                 barBtn.setAttribute('aria-disabled', 'true');
@@ -11762,8 +11809,8 @@ function rnrActiveEditorTemplate(lineNo) {
       '<div class="rnr-cell"><label title="Rejected parts">' + t('reject') + ' <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrRejectParts" min="0" step="1"><span class="rnr-unit">pcs</span></div></div>',
     '</div>',
     '<div class="rnr-cells">',
-      '<div class="rnr-kpi" title="Good Qty = Parts Produced − Reject Qty"><span class="rnr-kpi-label">Good Qty</span><span class="rnr-kpi-value" id="rnrGoodQtyKpi">—</span></div>',
-      '<div class="rnr-kpi" title="Quality = Good Qty ÷ Parts Produced"><span class="rnr-kpi-label">Quality</span><span class="rnr-kpi-value" id="rnrQualityKpi">—</span></div>',
+      '<div class="rnr-kpi" title="Good Qty = Parts Produced − Reject Qty"><span class="rnr-kpi-label">' + t('good_qty') + '</span><span class="rnr-kpi-value" id="rnrGoodQtyKpi">—</span></div>',
+      '<div class="rnr-kpi" title="Quality = Good Qty ÷ Parts Produced"><span class="rnr-kpi-label">' + t('quality') + '</span><span class="rnr-kpi-value" id="rnrQualityKpi">—</span></div>',
       '<div class="rnr-cell"></div>',
     '</div>',
     '<div class="rnr-cells wide">',
@@ -11868,12 +11915,12 @@ function rnrRenderLineResults(line, cl) {
         // Compact Machine baseline: only the most decision-relevant planned results.
         // Full A/P/Q/OEE and capacity detail is shown in the Planned vs Actual table.
         planRes.innerHTML =
-            '<div class="rnr-oee-title cap">CAPACITY CHECK</div>' +
-            '<div class="rnr-val small">Customer Takt<b>' + v(p.customerTaktSeconds, 0) + 's</b></div>' +
-            '<div class="rnr-val small">Required CT<b>' + v(p.requiredCycleTimeSeconds, 1) + 's</b></div>' +
-            '<div class="rnr-val small">Machine CT<b>' + v(p.mcpCycleTimeSeconds, 1) + 's</b></div>' +
-            '<div class="rnr-val small">Plan/Wk<b>' + v(p.plannedCapacityPerWeek, 0) + '</b></div>' +
-            '<div class="rnr-val small">Plan Ratio<b>' + v(p.plannedCapacityRatio, 2) + '</b></div>';
+            '<div class="rnr-oee-title cap">' + t('capacity_check') + '</div>' +
+            '<div class="rnr-val small">' + t('customer_takt') + '<b>' + v(p.customerTaktSeconds, 0) + 's</b></div>' +
+            '<div class="rnr-val small">' + t('required_ct') + '<b>' + v(p.requiredCycleTimeSeconds, 1) + 's</b></div>' +
+            '<div class="rnr-val small">' + t('machine_ct2') + '<b>' + v(p.mcpCycleTimeSeconds, 1) + 's</b></div>' +
+            '<div class="rnr-val small">' + t('plan_per_wk') + '<b>' + v(p.plannedCapacityPerWeek, 0) + '</b></div>' +
+            '<div class="rnr-val small">' + t('plan_ratio') + '<b>' + v(p.plannedCapacityRatio, 2) + '</b></div>';
     }
 
     /* Machine Planned OEE — official time-loss cascade from the OEE template.
@@ -11887,20 +11934,20 @@ function rnrRenderLineResults(line, cl) {
         var p2 = cl.planned, ls = cl.losses;
         var ppt = cl.op.netAvailableHoursPerWeek;
         var opt = p2.effectiveProductionHoursPerWeek;
-        var h = '<div class="rnr-oee-title">OEE CALCULATION</div>';
+        var h = '<div class="rnr-oee-title">' + t('oee_calculation') + '</div>';
         if (ppt > 0 && opt !== null && opt > 0) {
             var fpt = opt * p2.plannedQuality;
-            h += '<div class="rnr-oee-row"><span>Planned Production Time</span><b>' + rnrFmt(ppt, 1) + ' h/wk</b></div>';
-            h += '<div class="rnr-oee-row"><span>Operating Time</span><b>' + rnrFmt(opt, 1) + ' h/wk</b></div>';
+            h += '<div class="rnr-oee-row"><span>' + t('planned_prod_time') + '</span><b>' + rnrFmt(ppt, 1) + ' h/wk</b></div>';
+            h += '<div class="rnr-oee-row"><span>' + t('operating_time') + '</span><b>' + rnrFmt(opt, 1) + ' h/wk</b></div>';
             h += '<div class="rnr-oee-row fx"><span>OEE-A</span><code>' + rnrFmt(opt, 1) + ' ÷ ' + rnrFmt(ppt, 1) + ' = ' + rate(ls.plannedAvailability) + '</code></div>';
-            h += '<div class="rnr-oee-row"><span>Net Operating Time</span><b>' + rnrFmt(opt, 1) + ' h/wk</b></div>';
+            h += '<div class="rnr-oee-row"><span>' + t('net_operating_time') + '</span><b>' + rnrFmt(opt, 1) + ' h/wk</b></div>';
             h += '<div class="rnr-oee-row fx"><span>OEE-P</span><code>' + rnrFmt(opt, 1) + ' ÷ ' + rnrFmt(opt, 1) + ' = ' + rate(p2.plannedPerformance) + '</code></div>';
-            h += '<div class="rnr-oee-note">No planned performance-loss input — Net Operating Time = Operating Time.</div>';
-            h += '<div class="rnr-oee-row"><span>Fully Productive Time</span><b>' + rnrFmt(fpt, 1) + ' h/wk</b></div>';
+            h += '<div class="rnr-oee-note">' + t('no_ploss_note') + '</div>';
+            h += '<div class="rnr-oee-row"><span>' + t('fully_productive') + '</span><b>' + rnrFmt(fpt, 1) + ' h/wk</b></div>';
             h += '<div class="rnr-oee-row fx"><span>OEE-Q</span><code>' + rnrFmt(fpt, 1) + ' ÷ ' + rnrFmt(opt, 1) + ' = ' + rate(ls.plannedQuality) + '</code></div>';
-            h += '<div class="rnr-oee-row result"><span>PROJECTED OEE</span><code>' + rate(ls.plannedAvailability) + ' × ' + rate(p2.plannedPerformance) + ' × ' + rate(ls.plannedQuality) + ' = ' + rate(p2.projectedOee) + '</code></div>';
+            h += '<div class="rnr-oee-row result"><span>' + t('projected_oee') + '</span><code>' + rate(ls.plannedAvailability) + ' × ' + rate(p2.plannedPerformance) + ' × ' + rate(ls.plannedQuality) + ' = ' + rate(p2.projectedOee) + '</code></div>';
         } else {
-            h += '<div class="rnr-oee-note">Enter the operating pattern and planned losses to calculate projected OEE.</div>';
+            h += '<div class="rnr-oee-note">' + t('oee_enter_note') + '</div>';
         }
         planTrace.innerHTML = h;
     }
@@ -11940,20 +11987,20 @@ function rnrRenderLineResults(line, cl) {
         // Single optional data-quality statement, only when demonstrated
         // performance exceeds the Machine design pace (>100%).
         var flagNote = cl.actual.reviewFlag
-            ? '<div class="rnr-val-warn">⚠ Actual Performance &gt;100% — ' + cl.actual.reviewFlag + '</div>' : '';
+            ? '<div class="rnr-val-warn">⚠ ' + t('perf_over_warn') + ' — ' + cl.actual.reviewFlag + '</div>' : '';
         cmp.innerHTML =
             '<div class="rnr-comp-wrap">' +
             '<table class="rnr-comp-table">' +
-            '<thead><tr><th>Metric</th><th>Machine</th><th>Actual</th><th>Gap</th></tr></thead>' +
+            '<thead><tr><th>' + t('metric') + '</th><th>' + t('machine') + '</th><th>' + t('actual') + '</th><th>' + t('gap') + '</th></tr></thead>' +
             '<tbody>' +
             '<tr><td>DPV</td><td>' + dpvReq + '</td><td>' + rnrCompact(cl.actual.actualShipPerDay, 0) + '</td><td' + rnrGapAttr('supply', cl.actual.actualShipPerDay !== null ? cl.actual.actualShipPerDay - demC.dpv : null, demC.dpv) + '>' + dpvGap + '</td></tr>' +
-            '<tr><td>Dem/Wk</td><td>' + demWkReq + '</td><td>' + rnrCompact(cl.actual.actualShipPerWeek, 0) + '</td><td' + rnrGapAttr('supply', cl.actual.actualShipPerWeek !== null ? cl.actual.actualShipPerWeek - demC.adjustedDemandPerWeek : null, demC.adjustedDemandPerWeek) + '>' + demWkGap + '</td></tr>' +
-            '<tr><td>CT</td><td>' + rnrCompact(cl.planned.mcpCycleTimeSeconds, 1) + '</td><td>' + rnrCompact(cl.run.actualCycleTimeSeconds, 1) + '</td><td' + rnrGapAttr('ct', c.cycleTimeGapSeconds, cl.planned.mcpCycleTimeSeconds) + '>' + rnrCompactSigned(c.cycleTimeGapSeconds, 1, 's') + '</td></tr>' +
+            '<tr><td>' + t('dem_wk') + '</td><td>' + demWkReq + '</td><td>' + rnrCompact(cl.actual.actualShipPerWeek, 0) + '</td><td' + rnrGapAttr('supply', cl.actual.actualShipPerWeek !== null ? cl.actual.actualShipPerWeek - demC.adjustedDemandPerWeek : null, demC.adjustedDemandPerWeek) + '>' + demWkGap + '</td></tr>' +
+            '<tr><td>' + t('ct') + '</td><td>' + rnrCompact(cl.planned.mcpCycleTimeSeconds, 1) + '</td><td>' + rnrCompact(cl.run.actualCycleTimeSeconds, 1) + '</td><td' + rnrGapAttr('ct', c.cycleTimeGapSeconds, cl.planned.mcpCycleTimeSeconds) + '>' + rnrCompactSigned(c.cycleTimeGapSeconds, 1, 's') + '</td></tr>' +
             '<tr><td>OEE-A</td><td>' + rnrCompactPct(cl.planned.plannedAvailability) + '</td><td>' + rnrCompactPct(cl.run.actualAvailability) + '</td><td' + rnrGapAttr('oee', c.availabilityGapPoints, 1) + '>' + rnrCompactPoints(c.availabilityGapPoints) + '</td></tr>' +
             '<tr><td>OEE-P</td><td>' + rnrCompactPct(cl.planned.plannedPerformance) + '</td><td>' + rnrCompactPct(cl.actual.actualPerformance) + '</td><td' + rnrGapAttr('oee', c.performanceGapPoints, 1) + '>' + rnrCompactPoints(c.performanceGapPoints) + '</td></tr>' +
             '<tr><td>OEE-Q</td><td>' + rnrCompactPct(cl.planned.plannedQuality) + '</td><td>' + rnrCompactPct(cl.run.actualQuality) + '</td><td' + rnrGapAttr('oee', c.qualityGapPoints, 1) + '>' + rnrCompactPoints(c.qualityGapPoints) + '</td></tr>' +
             '<tr><td>OEE</td><td>' + rnrCompactPct(cl.planned.projectedOee) + '</td><td>' + rnrCompactPct(cl.actual.actualOee) + '</td><td' + rnrGapAttr('oee', c.oeeGapPoints, 1) + '>' + rnrCompactPoints(c.oeeGapPoints) + '</td></tr>' +
-            '<tr><td>Ratio</td><td>' + rnrCompact(cl.planned.plannedCapacityRatio, 2) + '</td><td>' + rnrCompact(cl.actual.actualCapacityRatio, 2) + '</td><td' + rnrGapAttr('supply', c.capacityGapPercent, 1) + '>' + rnrCompactSignedPct(c.capacityGapPercent) + '</td></tr>' +
+            '<tr><td>' + t('ratio') + '</td><td>' + rnrCompact(cl.planned.plannedCapacityRatio, 2) + '</td><td>' + rnrCompact(cl.actual.actualCapacityRatio, 2) + '</td><td' + rnrGapAttr('supply', c.capacityGapPercent, 1) + '>' + rnrCompactSignedPct(c.capacityGapPercent) + '</td></tr>' +
             '</tbody></table></div>' + flagNote;
     }
 
@@ -13635,6 +13682,8 @@ function buildMolderWorkbook(audit, data, templateB64, opts) {
                 var r = molderPatchTextCell(xml, pr[0], pr[1]);
                 if (r.ok) xml = r.xml;
             });
+        /* Widen J so the bilingual Photos header is not cut off. */
+        xml = xml.replace('<col min="10" max="10" width="14"', '<col min="10" max="10" width="17"');
         /* Photo columns: extend dimension/cols, add "Photo n" headers. */
         if (maxPhotos > 0) {
             xml = xml.replace(/<dimension ref="[^"]*"\s*\/>/, '<dimension ref="A1:' + lastColLetter + '54"/>');
@@ -13700,18 +13749,20 @@ function buildMolderWorkbook(audit, data, templateB64, opts) {
                 if (!dt.ok) throw new Error('molder-export: cannot write due at row ' + it.row);
                 xml = dt.xml;
             }
-            /* J: plain count (0 included), no link, plain number style. */
+            /* J: plain count, no link; blank when there are no photos. */
             var cnt = (photoByItem[it.id] || []).length;
-            var jCell = '<c r="J' + it.row + '" s="40"><v>' + cnt + '</v></c>';
-            var reJc = new RegExp('<c r="J' + it.row + '"([^>]*?)/>', '');
-            var mJc = reJc.exec(xml);
-            if (mJc) {
-                xml = xml.slice(0, mJc.index) + jCell + xml.slice(mJc.index + mJc[0].length);
-            } else {
-                var reJ = new RegExp('<c r="J' + it.row + '"([^>]*)>([\\s\\S]*?)</c>', '');
-                var mJ = reJ.exec(xml);
-                if (mJ) {
-                    xml = xml.slice(0, mJ.index) + jCell + xml.slice(mJ.index + mJ[0].length);
+            if (cnt > 0) {
+                var jCell = '<c r="J' + it.row + '" s="40"><v>' + cnt + '</v></c>';
+                var reJc = new RegExp('<c r="J' + it.row + '"([^>]*?)/>', '');
+                var mJc = reJc.exec(xml);
+                if (mJc) {
+                    xml = xml.slice(0, mJc.index) + jCell + xml.slice(mJc.index + mJc[0].length);
+                } else {
+                    var reJ = new RegExp('<c r="J' + it.row + '"([^>]*)>([\\s\\S]*?)</c>', '');
+                    var mJ = reJ.exec(xml);
+                    if (mJ) {
+                        xml = xml.slice(0, mJ.index) + jCell + xml.slice(mJ.index + mJ[0].length);
+                    }
                 }
             }
             var cached = molderPatchCellCache(xml, 'E' + it.row, scored.itemScores[it.row]);
@@ -14268,10 +14319,13 @@ function molderRenderList() {
         card.setAttribute('role', 'listitem');
         var top = molderEl('div', 'mld-card-top');
         top.appendChild(molderEl('span', 'mld-card-name', entry.name || molderT('molder_untitled')));
+        var cv = entry.checklistVersion || '';
+        /* Display-translated only; the stored version string is unchanged. */
+        if (cv === 'generic v1.0') cv = molderLang() === 'zh' ? '通用 v1.0' : 'generic v1.0';
         var meta = molderEl('span', 'mld-card-meta',
             (entry.molder ? entry.molder + ' · ' : '') +
             molderT('molder_modified') + ' ' + ((entry.modifiedAt || '').slice(0, 10) || '—') +
-            ' · ' + (entry.checklistVersion || ''));
+            ' · ' + cv);
         card.appendChild(top);
         card.appendChild(meta);
         var actions = molderEl('div', 'mld-card-actions');
@@ -14313,7 +14367,8 @@ function molderDeleteFlow(id, name) {
 }
 
 function molderNewAudit() {
-    var rec = molderCreateAudit('New audit ' + molderNowISO().slice(0, 10));
+    var prefix = molderLang() === 'zh' ? '新审核 ' : 'New audit ';
+    var rec = molderCreateAudit(prefix + molderNowISO().slice(0, 10));
     molderOpenAudit(rec.id);
 }
 

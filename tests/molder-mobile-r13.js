@@ -49,12 +49,15 @@ function no(l,d){fail++;console.error('  FAIL',l,d||'');}
   });
   if(hidden.itemTop >= hidden.stripBottom-1) ok('item not hidden behind strip at 600'); else no('item not hidden behind strip at 600', JSON.stringify(hidden));
   await p.close();
-  // Bar full width at 360 (molder) and fixed centred at 1280
+  // Bar hidden on list (nothing to export); full width at 360 and fixed at 1280 in editor
   const p360=await browser.newPage({ viewport:{width:360,height:740} });
   p360.on('dialog', async d=>{await d.accept();});
   await p360.goto(FILE,{waitUntil:'load'}); await p360.waitForTimeout(700);
   await p360.click('#appMenuBtn'); await p360.waitForSelector('#appMenuOverlay:not(.hidden)'); await p360.click('#molderMenuItem');
   await p360.waitForTimeout(400);
+  const barHidden=await p360.evaluate(()=> getComputedStyle(document.querySelector('.bottom-bar')).display==='none');
+  if(barHidden) ok('bar hidden on molder list 360'); else no('bar hidden on molder list 360');
+  await p360.click('#mldNewBtn'); await p360.waitForSelector('#mldAuditPanel:not(.hidden)'); await p360.waitForTimeout(500);
   const bar360=await p360.evaluate(()=>{ const b=document.getElementById('barExportBtn').getBoundingClientRect(); const card=document.querySelector('.bottom-bar-card').getBoundingClientRect(); return {w:Math.round(b.width), cardW:Math.round(card.width), barW:Math.round(document.querySelector('.bottom-bar').getBoundingClientRect().width)}; });
   console.log('bar360', JSON.stringify(bar360));
   if(bar360.w >= bar360.cardW-2) ok('bar export full width 360'); else no('bar export full width 360', JSON.stringify(bar360));
@@ -64,6 +67,7 @@ function no(l,d){fail++;console.error('  FAIL',l,d||'');}
   await p1280.goto(FILE,{waitUntil:'load'}); await p1280.waitForTimeout(700);
   await p1280.click('#appMenuBtn'); await p1280.waitForSelector('#appMenuOverlay:not(.hidden)'); await p1280.click('#molderMenuItem');
   await p1280.waitForTimeout(400);
+  await p1280.click('#mldNewBtn'); await p1280.waitForSelector('#mldAuditPanel:not(.hidden)'); await p1280.waitForTimeout(500);
   const bar1280=await p1280.evaluate(()=>{ const b=document.getElementById('barExportBtn').getBoundingClientRect(); const card=document.querySelector('.bottom-bar-card').getBoundingClientRect(); return {w:Math.round(b.width), cardW:Math.round(card.width), left:Math.round(b.left), cardLeft:Math.round(card.left)}; });
   console.log('bar1280', JSON.stringify(bar1280));
   if(bar1280.w===320) ok('bar export fixed 320 at 1280'); else no('bar export fixed 320 at 1280', JSON.stringify(bar1280));

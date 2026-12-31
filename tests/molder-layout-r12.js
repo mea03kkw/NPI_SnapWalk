@@ -18,7 +18,7 @@ function no(l,d){fail++;console.error('  FAIL',l,d||'');}
       const ml=document.getElementById('modeLabel').getBoundingClientRect();
       return {wmH:Math.round(wm.height), wmW:Math.round(wm.width), mlW:Math.round(ml.width), mlSW:document.getElementById('modeLabel').scrollWidth, mlCW:document.getElementById('modeLabel').clientWidth};
     });
-    if(hdr.wmH===18 && hdr.mlW>0 && hdr.mlSW<=hdr.mlCW+1) ok('header '+w+' wordmark 18 mode visible not clipped '+JSON.stringify(hdr)); else no('header '+w, JSON.stringify(hdr));
+    if(hdr.wmH===26 && hdr.mlW>0 && hdr.mlSW<=hdr.mlCW+1) ok('header '+w+' wordmark 26 mode visible not clipped '+JSON.stringify(hdr)); else no('header '+w, JSON.stringify(hdr));
     await p.close();
   }
   const p320=await browser.newPage({ viewport:{width:320,height:800} });

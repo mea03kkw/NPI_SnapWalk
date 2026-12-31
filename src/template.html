@@ -590,16 +590,16 @@
         .topbar-wordmark-block { display: flex; flex-direction: row; align-items: center; gap: 4px; min-width: 0; }
         @media (max-width: 480px) {
             body:has(#module-molder:not(.hidden)) .bottom-bar-card { grid-template-columns: 1fr; }
-            body:has(#module-molder:not(.hidden)) .bar-export { width: 100%; margin: 0; }
+            .bottom-bar .bar-export { width: 100%; margin: 0; }
         }
         @media (min-width: 481px) {
-            body:has(#module-molder:not(.hidden)) .bar-export { flex: 0 0 320px; width: 320px; margin: 0 auto; justify-self: center; }
+            .bottom-bar .bar-export { flex: 0 0 320px; width: 320px; margin: 0 auto; justify-self: center; }
         }
         @media (max-width: 480px) {
-            .topbar-wordmark { display: block !important; height: 18px !important; width: auto !important; max-width: 140px !important; image-rendering: pixelated; }
+            .topbar-wordmark { display: block !important; height: 26px !important; width: auto !important; max-width: 170px !important; image-rendering: pixelated; }
             .topbar-factory-icon { width: 28px !important; height: 28px !important; flex: 0 0 auto; }
             .topbar-wordmark-block { flex-direction: column; align-items: flex-start; gap: 0; }
-            .topbar-mode-label { font-size: 12px; margin-left: 0; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+            .topbar-mode-label { font-size: 12px; margin-left: 0; max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
         }
         @media (max-width: 340px) {
             .topbar-factory-icon { display: none !important; }
@@ -6353,9 +6353,9 @@
                 <div class="panel-header">
                     <div class="sign-board sign-long">
                         <img class="sect-icon" src="assets/pixel-r9/icons/main_build.png" alt="" aria-hidden="true">
-                        <h2 class="panel-title">1. Main Build Information</h2>
+                        <h2 class="panel-title" data-i18n="main_build_title">1. Main Build Information</h2>
                     </div>
-                    <p class="panel-helper">Basic visit and build context for the exported report.</p>
+                    <p class="panel-helper" data-i18n="build_context_helper">Basic visit and build context for the exported report.</p>
                 </div>
                 <div class="panel-body">
                     <div class="s1-grid">
@@ -6396,9 +6396,9 @@
                 <div class="panel-header">
                     <div class="sign-board sign-long">
                         <img class="sect-icon" src="assets/pixel-r9/icons/observations.png" alt="" aria-hidden="true">
-                        <h2 class="panel-title">2. Observations / Issue Tracking</h2>
+                        <h2 class="panel-title" data-i18n="eb_obs_title">2. Observations / Issue Tracking</h2>
                     </div>
-                    <p class="panel-helper">One item per observation, one photo per item.</p>
+                    <p class="panel-helper" data-i18n="obs_helper">One item per observation, one photo per item.</p>
                 </div>
                 <div class="panel-body" style="padding-top: 8px;">
                     <div class="obs-table-wrap">
@@ -6426,9 +6426,9 @@
                 <div class="panel-header">
                     <div class="sign-board sign-long">
                         <img class="sect-icon" src="assets/pixel-r9/icons/result_summary.png" alt="" aria-hidden="true">
-                        <h2 class="panel-title">3. Build Result Summary</h2>
+                        <h2 class="panel-title" data-i18n="eb_result_title">3. Build Result Summary</h2>
                     </div>
-                    <p class="panel-helper">Overall build result and key summary metrics.</p>
+                    <p class="panel-helper" data-i18n="result_helper">Overall build result and key summary metrics.</p>
                 </div>
                 <div class="panel-body">
                     <div class="s3-grid">
@@ -6510,9 +6510,9 @@
         <div class="panel-header">
             <div class="sign-board sign-long">
                 <img class="sect-icon" src="assets/pixel-r9/icons/main_build.png" alt="" aria-hidden="true">
-                <h2 class="panel-title">1. Main Build Information</h2>
+                <h2 class="panel-title" data-i18n="main_build_title">1. Main Build Information</h2>
             </div>
-            <p class="panel-helper">Basic visit and build context for the exported report.</p>
+            <p class="panel-helper" data-i18n="build_context_helper">Basic visit and build context for the exported report.</p>
         </div>
         <div class="panel-body">
             <div class="rnr-s1-grid">
@@ -6549,7 +6549,7 @@
         <div class="panel-header">
             <div class="sign-board sign-long">
                 <img class="sect-icon" src="assets/pixel-r9/icons/demand_dpv.png" alt="" aria-hidden="true">
-                <h2 class="panel-title">2. Demand &amp; Daily Production Volume (DPV)</h2>
+                <h2 class="panel-title" data-i18n="rnr_demand_title">2. Demand &amp; Daily Production Volume (DPV)</h2>
             </div>
         </div>
         <div class="panel-body">
@@ -6579,9 +6579,9 @@
         <div class="panel-header">
             <div class="sign-board sign-short">
                 <img class="sect-icon" src="assets/pixel-r9/icons/process_capacity.png" alt="" aria-hidden="true">
-                <h2 class="panel-title">3. Lines</h2>
+                <h2 class="panel-title" data-i18n="rnr_lines_title">3. Lines</h2>
             </div>
-            <p class="panel-helper">Select which line to edit. Only enabled lines are active and exported. Stages 3.1–3.3 repeat inside each line.</p>
+            <p class="panel-helper" data-i18n="lines_helper">Select which line to edit. Only enabled lines are active and exported. Stages 3.1–3.3 repeat inside each line.</p>
         </div>
         <div class="panel-body">
             <div class="rnr-count-row">
@@ -6653,7 +6653,7 @@
             </div>
             <div class="panel-body">
                 <div class="mld-list-actions">
-                    <button type="button" class="btn mld-btn" id="mldNewBtn" data-i18n="molder_new_audit">New audit</button>
+                    <button type="button" class="btn mld-btn mld-btn-primary" id="mldNewBtn" data-i18n="molder_new_audit">New audit</button>
                     <span class="mld-note" id="mldListNote"></span>
                 </div>
                 <div id="mldList" role="list" aria-label="Saved audits"></div>

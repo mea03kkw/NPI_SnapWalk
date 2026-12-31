@@ -135,14 +135,14 @@ function no(l,d){fail++;console.error('  FAIL',l,d||'');}
         return r.width>0 && r.height>0 && r.top>=0;
     });
     if(modeVisible360) ok('mode label visible at 360'); else no('mode label visible at 360');
-    // 360 header: wordmark visible 18px, icon + label kept, zh not truncated
+    // 360 header: wordmark visible 26px, icon + label kept, zh not truncated
     const hdr360 = await p2.evaluate(()=>{
       const wm=document.querySelector('.topbar-wordmark');
       const icon=document.querySelector('.topbar-factory-icon');
       const lbl=document.getElementById('modeLabel');
       return { wmDisp:getComputedStyle(wm).display, wmH:wm.getBoundingClientRect().height, iconDisp:getComputedStyle(icon).display, lblW:lbl.getBoundingClientRect().width, lblSW:lbl.scrollWidth, lblCW:lbl.clientWidth };
     });
-    if(hdr360.wmDisp!=='none' && Math.abs(hdr360.wmH-18)<=1.5 && hdr360.iconDisp!=='none') ok('360 wordmark 18px visible, icon kept (h '+Math.round(hdr360.wmH)+')'); else no('360 wordmark 18px visible, icon kept', JSON.stringify(hdr360));
+    if(hdr360.wmDisp!=='none' && Math.abs(hdr360.wmH-26)<=1.5 && hdr360.iconDisp!=='none') ok('360 wordmark 26px visible, icon kept (h '+Math.round(hdr360.wmH)+')'); else no('360 wordmark 26px visible, icon kept', JSON.stringify(hdr360));
     await p2.evaluate(()=> setLanguage('zh'));
     await p2.waitForTimeout(300);
     const zh360 = await p2.evaluate(()=>{ const el=document.getElementById('modeLabel'); return { sw:el.scrollWidth, cw:el.clientWidth, text:el.textContent }; });

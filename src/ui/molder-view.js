@@ -101,10 +101,13 @@ function molderRenderList() {
         card.setAttribute('role', 'listitem');
         var top = molderEl('div', 'mld-card-top');
         top.appendChild(molderEl('span', 'mld-card-name', entry.name || molderT('molder_untitled')));
+        var cv = entry.checklistVersion || '';
+        /* Display-translated only; the stored version string is unchanged. */
+        if (cv === 'generic v1.0') cv = molderLang() === 'zh' ? '通用 v1.0' : 'generic v1.0';
         var meta = molderEl('span', 'mld-card-meta',
             (entry.molder ? entry.molder + ' · ' : '') +
             molderT('molder_modified') + ' ' + ((entry.modifiedAt || '').slice(0, 10) || '—') +
-            ' · ' + (entry.checklistVersion || ''));
+            ' · ' + cv);
         card.appendChild(top);
         card.appendChild(meta);
         var actions = molderEl('div', 'mld-card-actions');
@@ -146,7 +149,8 @@ function molderDeleteFlow(id, name) {
 }
 
 function molderNewAudit() {
-    var rec = molderCreateAudit('New audit ' + molderNowISO().slice(0, 10));
+    var prefix = molderLang() === 'zh' ? '新审核 ' : 'New audit ';
+    var rec = molderCreateAudit(prefix + molderNowISO().slice(0, 10));
     molderOpenAudit(rec.id);
 }
 

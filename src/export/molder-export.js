@@ -255,6 +255,8 @@ function buildMolderWorkbook(audit, data, templateB64, opts) {
                 var r = molderPatchTextCell(xml, pr[0], pr[1]);
                 if (r.ok) xml = r.xml;
             });
+        /* Widen J so the bilingual Photos header is not cut off. */
+        xml = xml.replace('<col min="10" max="10" width="14"', '<col min="10" max="10" width="17"');
         /* Photo columns: extend dimension/cols, add "Photo n" headers. */
         if (maxPhotos > 0) {
             xml = xml.replace(/<dimension ref="[^"]*"\s*\/>/, '<dimension ref="A1:' + lastColLetter + '54"/>');
@@ -320,18 +322,20 @@ function buildMolderWorkbook(audit, data, templateB64, opts) {
                 if (!dt.ok) throw new Error('molder-export: cannot write due at row ' + it.row);
                 xml = dt.xml;
             }
-            /* J: plain count (0 included), no link, plain number style. */
+            /* J: plain count, no link; blank when there are no photos. */
             var cnt = (photoByItem[it.id] || []).length;
-            var jCell = '<c r="J' + it.row + '" s="40"><v>' + cnt + '</v></c>';
-            var reJc = new RegExp('<c r="J' + it.row + '"([^>]*?)/>', '');
-            var mJc = reJc.exec(xml);
-            if (mJc) {
-                xml = xml.slice(0, mJc.index) + jCell + xml.slice(mJc.index + mJc[0].length);
-            } else {
-                var reJ = new RegExp('<c r="J' + it.row + '"([^>]*)>([\\s\\S]*?)</c>', '');
-                var mJ = reJ.exec(xml);
-                if (mJ) {
-                    xml = xml.slice(0, mJ.index) + jCell + xml.slice(mJ.index + mJ[0].length);
+            if (cnt > 0) {
+                var jCell = '<c r="J' + it.row + '" s="40"><v>' + cnt + '</v></c>';
+                var reJc = new RegExp('<c r="J' + it.row + '"([^>]*?)/>', '');
+                var mJc = reJc.exec(xml);
+                if (mJc) {
+                    xml = xml.slice(0, mJc.index) + jCell + xml.slice(mJc.index + mJc[0].length);
+                } else {
+                    var reJ = new RegExp('<c r="J' + it.row + '"([^>]*)>([\\s\\S]*?)</c>', '');
+                    var mJ = reJ.exec(xml);
+                    if (mJ) {
+                        xml = xml.slice(0, mJ.index) + jCell + xml.slice(mJ.index + mJ[0].length);
+                    }
                 }
             }
             var cached = molderPatchCellCache(xml, 'E' + it.row, scored.itemScores[it.row]);

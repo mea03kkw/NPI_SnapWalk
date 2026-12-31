@@ -91,6 +91,7 @@
             });
             /* Photo slots with a photo: Remove button text. */
             document.querySelectorAll('#observationContainer .obs-remove-btn').forEach(function(b) { b.textContent = t('remove'); });
+            if (document.getElementById('exportStatusText')) { try { updateExportStats(); } catch (e) {} }
             renderModeLabel();
         }
         function refreshRnrEditorLanguage() {
@@ -2156,32 +2157,32 @@
 
             if (estimatedMB < 8) {
                 sizeHint.textContent = '';
-                statusText.textContent = 'OK';
+                statusText.textContent = t('ok');
                 statusHint.textContent = '';
                 exportBtn.disabled = false;
             } else if (estimatedMB < 10) {
-                sizeHint.textContent = 'Consider removing photos';
+                sizeHint.textContent = t('export_size_warn');
                 fileValue.classList.add('is-warn');
                 statusIcon.className = 'export-stat-icon warn';
-                statusText.textContent = 'Warning';
+                statusText.textContent = t('export_warning');
                 statusText.classList.add('is-warn');
-                statusHint.textContent = 'File is getting large. Consider removing some photos.';
+                statusHint.textContent = t('export_warn_hint');
                 exportBtn.disabled = false;
             } else if (estimatedMB <= 20) {
-                sizeHint.textContent = 'Large file — confirmation required';
+                sizeHint.textContent = t('export_size_large');
                 fileValue.classList.add('is-danger');
                 statusIcon.className = 'export-stat-icon warn';
-                statusText.textContent = 'Strong Warning';
+                statusText.textContent = t('export_strong');
                 statusText.classList.add('is-warn');
-                statusHint.textContent = 'File is large. Export will require confirmation.';
+                statusHint.textContent = t('export_strong_hint');
                 exportBtn.disabled = false;
             } else {
-                sizeHint.textContent = 'Too large — reduce photos';
+                sizeHint.textContent = t('export_size_blocked');
                 fileValue.classList.add('is-danger');
                 statusIcon.className = 'export-stat-icon danger';
-                statusText.textContent = 'Blocked';
+                statusText.textContent = t('export_blocked');
                 statusText.classList.add('is-danger');
-                statusHint.textContent = 'File exceeds safe size. Please reduce photos.';
+                statusHint.textContent = t('export_blocked_hint');
                 exportBtn.disabled = true;
             }
         }
@@ -2832,6 +2833,9 @@
             var target = id ? document.getElementById(id) : null;
             var auditPanel = document.getElementById('mldAuditPanel');
             var molderList = appState.currentModule === MODULES.MOLDER && auditPanel && auditPanel.classList.contains('hidden');
+            /* Molder list has nothing to export: hide the whole bar. */
+            var barEl = barBtn.closest ? barBtn.closest('.bottom-bar') : null;
+            if (barEl) barEl.style.display = molderList ? 'none' : '';
             if (appState.currentModule === MODULES.MOLDER && molderList) {
                 barBtn.disabled = true;
                 barBtn.setAttribute('aria-disabled', 'true');
@@ -3221,8 +3225,8 @@ function rnrActiveEditorTemplate(lineNo) {
       '<div class="rnr-cell"><label title="Rejected parts">' + t('reject') + ' <span class="req">*</span></label><div class="rnr-in"><input type="number" id="rnrRejectParts" min="0" step="1"><span class="rnr-unit">pcs</span></div></div>',
     '</div>',
     '<div class="rnr-cells">',
-      '<div class="rnr-kpi" title="Good Qty = Parts Produced − Reject Qty"><span class="rnr-kpi-label">Good Qty</span><span class="rnr-kpi-value" id="rnrGoodQtyKpi">—</span></div>',
-      '<div class="rnr-kpi" title="Quality = Good Qty ÷ Parts Produced"><span class="rnr-kpi-label">Quality</span><span class="rnr-kpi-value" id="rnrQualityKpi">—</span></div>',
+      '<div class="rnr-kpi" title="Good Qty = Parts Produced − Reject Qty"><span class="rnr-kpi-label">' + t('good_qty') + '</span><span class="rnr-kpi-value" id="rnrGoodQtyKpi">—</span></div>',
+      '<div class="rnr-kpi" title="Quality = Good Qty ÷ Parts Produced"><span class="rnr-kpi-label">' + t('quality') + '</span><span class="rnr-kpi-value" id="rnrQualityKpi">—</span></div>',
       '<div class="rnr-cell"></div>',
     '</div>',
     '<div class="rnr-cells wide">',
@@ -3327,12 +3331,12 @@ function rnrRenderLineResults(line, cl) {
         // Compact Machine baseline: only the most decision-relevant planned results.
         // Full A/P/Q/OEE and capacity detail is shown in the Planned vs Actual table.
         planRes.innerHTML =
-            '<div class="rnr-oee-title cap">CAPACITY CHECK</div>' +
-            '<div class="rnr-val small">Customer Takt<b>' + v(p.customerTaktSeconds, 0) + 's</b></div>' +
-            '<div class="rnr-val small">Required CT<b>' + v(p.requiredCycleTimeSeconds, 1) + 's</b></div>' +
-            '<div class="rnr-val small">Machine CT<b>' + v(p.mcpCycleTimeSeconds, 1) + 's</b></div>' +
-            '<div class="rnr-val small">Plan/Wk<b>' + v(p.plannedCapacityPerWeek, 0) + '</b></div>' +
-            '<div class="rnr-val small">Plan Ratio<b>' + v(p.plannedCapacityRatio, 2) + '</b></div>';
+            '<div class="rnr-oee-title cap">' + t('capacity_check') + '</div>' +
+            '<div class="rnr-val small">' + t('customer_takt') + '<b>' + v(p.customerTaktSeconds, 0) + 's</b></div>' +
+            '<div class="rnr-val small">' + t('required_ct') + '<b>' + v(p.requiredCycleTimeSeconds, 1) + 's</b></div>' +
+            '<div class="rnr-val small">' + t('machine_ct2') + '<b>' + v(p.mcpCycleTimeSeconds, 1) + 's</b></div>' +
+            '<div class="rnr-val small">' + t('plan_per_wk') + '<b>' + v(p.plannedCapacityPerWeek, 0) + '</b></div>' +
+            '<div class="rnr-val small">' + t('plan_ratio') + '<b>' + v(p.plannedCapacityRatio, 2) + '</b></div>';
     }
 
     /* Machine Planned OEE — official time-loss cascade from the OEE template.
@@ -3346,20 +3350,20 @@ function rnrRenderLineResults(line, cl) {
         var p2 = cl.planned, ls = cl.losses;
         var ppt = cl.op.netAvailableHoursPerWeek;
         var opt = p2.effectiveProductionHoursPerWeek;
-        var h = '<div class="rnr-oee-title">OEE CALCULATION</div>';
+        var h = '<div class="rnr-oee-title">' + t('oee_calculation') + '</div>';
         if (ppt > 0 && opt !== null && opt > 0) {
             var fpt = opt * p2.plannedQuality;
-            h += '<div class="rnr-oee-row"><span>Planned Production Time</span><b>' + rnrFmt(ppt, 1) + ' h/wk</b></div>';
-            h += '<div class="rnr-oee-row"><span>Operating Time</span><b>' + rnrFmt(opt, 1) + ' h/wk</b></div>';
+            h += '<div class="rnr-oee-row"><span>' + t('planned_prod_time') + '</span><b>' + rnrFmt(ppt, 1) + ' h/wk</b></div>';
+            h += '<div class="rnr-oee-row"><span>' + t('operating_time') + '</span><b>' + rnrFmt(opt, 1) + ' h/wk</b></div>';
             h += '<div class="rnr-oee-row fx"><span>OEE-A</span><code>' + rnrFmt(opt, 1) + ' ÷ ' + rnrFmt(ppt, 1) + ' = ' + rate(ls.plannedAvailability) + '</code></div>';
-            h += '<div class="rnr-oee-row"><span>Net Operating Time</span><b>' + rnrFmt(opt, 1) + ' h/wk</b></div>';
+            h += '<div class="rnr-oee-row"><span>' + t('net_operating_time') + '</span><b>' + rnrFmt(opt, 1) + ' h/wk</b></div>';
             h += '<div class="rnr-oee-row fx"><span>OEE-P</span><code>' + rnrFmt(opt, 1) + ' ÷ ' + rnrFmt(opt, 1) + ' = ' + rate(p2.plannedPerformance) + '</code></div>';
-            h += '<div class="rnr-oee-note">No planned performance-loss input — Net Operating Time = Operating Time.</div>';
-            h += '<div class="rnr-oee-row"><span>Fully Productive Time</span><b>' + rnrFmt(fpt, 1) + ' h/wk</b></div>';
+            h += '<div class="rnr-oee-note">' + t('no_ploss_note') + '</div>';
+            h += '<div class="rnr-oee-row"><span>' + t('fully_productive') + '</span><b>' + rnrFmt(fpt, 1) + ' h/wk</b></div>';
             h += '<div class="rnr-oee-row fx"><span>OEE-Q</span><code>' + rnrFmt(fpt, 1) + ' ÷ ' + rnrFmt(opt, 1) + ' = ' + rate(ls.plannedQuality) + '</code></div>';
-            h += '<div class="rnr-oee-row result"><span>PROJECTED OEE</span><code>' + rate(ls.plannedAvailability) + ' × ' + rate(p2.plannedPerformance) + ' × ' + rate(ls.plannedQuality) + ' = ' + rate(p2.projectedOee) + '</code></div>';
+            h += '<div class="rnr-oee-row result"><span>' + t('projected_oee') + '</span><code>' + rate(ls.plannedAvailability) + ' × ' + rate(p2.plannedPerformance) + ' × ' + rate(ls.plannedQuality) + ' = ' + rate(p2.projectedOee) + '</code></div>';
         } else {
-            h += '<div class="rnr-oee-note">Enter the operating pattern and planned losses to calculate projected OEE.</div>';
+            h += '<div class="rnr-oee-note">' + t('oee_enter_note') + '</div>';
         }
         planTrace.innerHTML = h;
     }
@@ -3399,20 +3403,20 @@ function rnrRenderLineResults(line, cl) {
         // Single optional data-quality statement, only when demonstrated
         // performance exceeds the Machine design pace (>100%).
         var flagNote = cl.actual.reviewFlag
-            ? '<div class="rnr-val-warn">⚠ Actual Performance &gt;100% — ' + cl.actual.reviewFlag + '</div>' : '';
+            ? '<div class="rnr-val-warn">⚠ ' + t('perf_over_warn') + ' — ' + cl.actual.reviewFlag + '</div>' : '';
         cmp.innerHTML =
             '<div class="rnr-comp-wrap">' +
             '<table class="rnr-comp-table">' +
-            '<thead><tr><th>Metric</th><th>Machine</th><th>Actual</th><th>Gap</th></tr></thead>' +
+            '<thead><tr><th>' + t('metric') + '</th><th>' + t('machine') + '</th><th>' + t('actual') + '</th><th>' + t('gap') + '</th></tr></thead>' +
             '<tbody>' +
             '<tr><td>DPV</td><td>' + dpvReq + '</td><td>' + rnrCompact(cl.actual.actualShipPerDay, 0) + '</td><td' + rnrGapAttr('supply', cl.actual.actualShipPerDay !== null ? cl.actual.actualShipPerDay - demC.dpv : null, demC.dpv) + '>' + dpvGap + '</td></tr>' +
-            '<tr><td>Dem/Wk</td><td>' + demWkReq + '</td><td>' + rnrCompact(cl.actual.actualShipPerWeek, 0) + '</td><td' + rnrGapAttr('supply', cl.actual.actualShipPerWeek !== null ? cl.actual.actualShipPerWeek - demC.adjustedDemandPerWeek : null, demC.adjustedDemandPerWeek) + '>' + demWkGap + '</td></tr>' +
-            '<tr><td>CT</td><td>' + rnrCompact(cl.planned.mcpCycleTimeSeconds, 1) + '</td><td>' + rnrCompact(cl.run.actualCycleTimeSeconds, 1) + '</td><td' + rnrGapAttr('ct', c.cycleTimeGapSeconds, cl.planned.mcpCycleTimeSeconds) + '>' + rnrCompactSigned(c.cycleTimeGapSeconds, 1, 's') + '</td></tr>' +
+            '<tr><td>' + t('dem_wk') + '</td><td>' + demWkReq + '</td><td>' + rnrCompact(cl.actual.actualShipPerWeek, 0) + '</td><td' + rnrGapAttr('supply', cl.actual.actualShipPerWeek !== null ? cl.actual.actualShipPerWeek - demC.adjustedDemandPerWeek : null, demC.adjustedDemandPerWeek) + '>' + demWkGap + '</td></tr>' +
+            '<tr><td>' + t('ct') + '</td><td>' + rnrCompact(cl.planned.mcpCycleTimeSeconds, 1) + '</td><td>' + rnrCompact(cl.run.actualCycleTimeSeconds, 1) + '</td><td' + rnrGapAttr('ct', c.cycleTimeGapSeconds, cl.planned.mcpCycleTimeSeconds) + '>' + rnrCompactSigned(c.cycleTimeGapSeconds, 1, 's') + '</td></tr>' +
             '<tr><td>OEE-A</td><td>' + rnrCompactPct(cl.planned.plannedAvailability) + '</td><td>' + rnrCompactPct(cl.run.actualAvailability) + '</td><td' + rnrGapAttr('oee', c.availabilityGapPoints, 1) + '>' + rnrCompactPoints(c.availabilityGapPoints) + '</td></tr>' +
             '<tr><td>OEE-P</td><td>' + rnrCompactPct(cl.planned.plannedPerformance) + '</td><td>' + rnrCompactPct(cl.actual.actualPerformance) + '</td><td' + rnrGapAttr('oee', c.performanceGapPoints, 1) + '>' + rnrCompactPoints(c.performanceGapPoints) + '</td></tr>' +
             '<tr><td>OEE-Q</td><td>' + rnrCompactPct(cl.planned.plannedQuality) + '</td><td>' + rnrCompactPct(cl.run.actualQuality) + '</td><td' + rnrGapAttr('oee', c.qualityGapPoints, 1) + '>' + rnrCompactPoints(c.qualityGapPoints) + '</td></tr>' +
             '<tr><td>OEE</td><td>' + rnrCompactPct(cl.planned.projectedOee) + '</td><td>' + rnrCompactPct(cl.actual.actualOee) + '</td><td' + rnrGapAttr('oee', c.oeeGapPoints, 1) + '>' + rnrCompactPoints(c.oeeGapPoints) + '</td></tr>' +
-            '<tr><td>Ratio</td><td>' + rnrCompact(cl.planned.plannedCapacityRatio, 2) + '</td><td>' + rnrCompact(cl.actual.actualCapacityRatio, 2) + '</td><td' + rnrGapAttr('supply', c.capacityGapPercent, 1) + '>' + rnrCompactSignedPct(c.capacityGapPercent) + '</td></tr>' +
+            '<tr><td>' + t('ratio') + '</td><td>' + rnrCompact(cl.planned.plannedCapacityRatio, 2) + '</td><td>' + rnrCompact(cl.actual.actualCapacityRatio, 2) + '</td><td' + rnrGapAttr('supply', c.capacityGapPercent, 1) + '>' + rnrCompactSignedPct(c.capacityGapPercent) + '</td></tr>' +
             '</tbody></table></div>' + flagNote;
     }
 
